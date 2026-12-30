@@ -1,0 +1,5 @@
+# Surcharge optionnelle : expose une webcam USB (Linux uniquement) à MediaMTX
+services:
+  mediamtx:
+    devices:
+      - "${USB_CAMERA_DEVICE:-/dev/video0}:${USB_CAMERA_DEVICE:-/dev/video0}"

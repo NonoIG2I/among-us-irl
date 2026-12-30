@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Among Us IRL — Connexion</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/login.css">
+  <link rel="stylesheet" href="/css/alerts.css">
+</head>
+<body class="login-page">
+  <div class="login-page__overlay"></div>
+
+  <!-- Conseil en cours ailleurs (borne fixe déconnectée, ou avant identification) :
+       masque le formulaire de connexion tant que la partie n'a pas repris. -->
+  <div id="login-council-screen" class="login-council-screen" hidden>
+    <p class="login-council-screen__icon">📢</p>
+    <p class="login-council-screen__title">Conseil en cours</p>
+    <p class="login-council-screen__hint">La connexion sera à nouveau possible dès la fin du Conseil.</p>
+    <button type="button" id="btn-login-council-override" class="login-council-screen__override">Administration ?</button>
+    <audio id="login-council-audio" src="/audio/council.mp3" loop preload="auto"></audio>
+  </div>
+
+  <!-- Sabotage en cours ailleurs (même principe que le Conseil, cf. ci-dessus) : masque
+       le formulaire de connexion tant que le Sabotage n'a pas été résolu par l'Admin. -->
+  <div id="login-sabotage-screen" class="login-sabotage-screen" hidden>
+    <p class="login-sabotage-screen__icon">🚨</p>
+    <p class="login-sabotage-screen__title">Sabotage en cours</p>
+    <p class="login-sabotage-screen__hint">La connexion sera à nouveau possible dès la résolution du sabotage.</p>
+    <p id="login-sabotage-countdown" class="screen-countdown screen-countdown--login" hidden></p>
+    <button type="button" id="btn-login-sabotage-override" class="login-sabotage-screen__override">Administration ?</button>
+    <audio id="login-sabotage-audio" src="/audio/sabotage.mp3" loop preload="auto"></audio>
+  </div>
+
+  <!-- Fin de partie — affiché par-dessus tout quand game:ended arrive sur cette page
+       (borne fixe déconnectée, joueur renvoyé à l'accueil après un conseil, etc.).
+       Affiche l'image de victoire + le camp gagnant + les avatars des vainqueurs.
+       Disparaît automatiquement après quelques secondes. -->
+  <div id="login-victory-screen" class="login-victory-screen" hidden>
+    <img id="login-victory-image" class="login-victory-screen__image" src="" alt="Résultat de la partie">
+    <div class="login-victory-screen__overlay"></div>
+    <div class="login-victory-screen__content">
+      <h1 id="login-victory-title" class="login-victory-screen__title"></h1>
+      <div id="login-victory-avatars" class="login-victory-screen__avatars"></div>
+      <p class="login-victory-screen__hint">La partie est terminée.<br>Connecte-toi pour rejoindre la prochaine !</p>
+    </div>
+    <audio id="login-victory-audio" src="" preload="auto"></audio>
+  </div>
+
+  <main class="login-card">
+    <header class="login-card__header">
+      <span class="login-card__badge">IRL Edition</span>
+      <h1 class="login-card__title">Among Us</h1>
+      <p class="login-card__subtitle">Connecte-toi pour rejoindre la partie !</p>
+    </header>
+
+    <div id="login-error" class="login-error" hidden>
+      Nom ou mot de passe incorrect.
+    </div>
+
+    <form id="login-form" class="login-form" autocomplete="off">
+      <div class="form-group">
+        <label for="nom">Nom de joueur</label>
+        <input
+          type="text"
+          id="nom"
+          name="nom"
+          placeholder="Ex : Nathan"
+          required
+          autocomplete="username"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="mdp">Mot de passe</label>
+        <div class="password-field" data-password-toggle>
+          <input
+            type="password"
+            id="mdp"
+            name="mdp"
+            placeholder="••••••••"
+            required
+            autocomplete="new-password"
+          >
+          <button
+            type="button"
+            class="password-toggle"
+            data-action="toggle-password"
+            aria-label="Afficher le mot de passe"
+            tabindex="-1"
+          >👁</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-login" id="btn-login">
+        <span class="btn-login__text">Se connecter</span>
+        <span class="btn-login__loader" hidden></span>
+      </button>
+    </form>
+
+    <footer class="login-card__footer">
+      <p>Les admins sont redirigés vers le panneau de contrôle.</p>
+      <p>Les joueurs accèdent à leur interface mobile.</p>
+    </footer>
+  </main>
+
+  <div id="alertes-bandeau" class="alertes-bandeau" hidden>
+    <p class="alertes-bandeau__text">🔔 Active le son et les vibrations pour ne rien rater</p>
+    <button type="button" id="btn-activer-alertes" class="btn-activer-alertes">Activer les alertes</button>
+  </div>
+
+  <script src="/js/common/back-button-prevention.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common/decompte.js"></script>
+  <script src="/js/common/password-toggle.js"></script>
+  <script src="/js/common/alerts.js"></script>
+  <script src="/js/login.js"></script>
+</body>
+</html>

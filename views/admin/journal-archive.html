@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journal archivé — Among Us IRL</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-page admin-page--journal">
+  <main class="admin-container admin-container--journal">
+    <header class="page-header">
+      <h1>Journal archivé</h1>
+      <div class="journal-header__actions">
+        <a href="/admin" class="btn-secondary">← Retour Admin</a>
+        <button id="btn-logout" class="btn-logout" type="button">Déconnexion</button>
+      </div>
+    </header>
+
+    <p class="journal-intro">
+      Bienvenue, <strong id="admin-name">...</strong> —
+      <span id="journal-status">Chargement...</span>
+    </p>
+
+    <p id="journal-partie-meta" class="journal-partie-meta" hidden></p>
+
+    <div id="journal-feed" class="journal-feed" aria-live="polite">
+      <p class="journal-feed__empty">Chargement...</p>
+    </div>
+  </main>
+
+  <script src="/js/journal-archive.js"></script>
+</body>
+</html>

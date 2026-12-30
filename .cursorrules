@@ -1,0 +1,21 @@
+# AMONG US IRL — Règles absolues
+
+## Stack (strict)
+Node.js + Express + Socket.io + MySQL uniquement. Pas de framework front (React/Vue), pas d'ORM, pas d'autre BDD.
+Logique métier complexe : `src/routes`, `src/controllers`, `src/sockets` — jamais dans `server.js`.
+
+## Temps réel (Socket.io)
+Aucun rechargement de page en jeu. Toute action (mission, kill, sabotage, conseil, etc.) passe par Socket.io.
+Handlers séparés par rôle : `player.handler.js`, `admin.handler.js`, `projector.handler.js`.
+Événements nommés `domaine:action` (ex. `player:join`, `admin:start-game`).
+Reconnexion : rechargement page = restauration état depuis MySQL, pas depuis le cache navigateur.
+
+## Sécurité
+**Anti-retour arrière :** middleware `noCache` sur toutes les pages HTML (`Cache-Control: no-store, no-cache, must-revalidate, private`) + `back-button-prevention.js` côté client (`history.pushState`).
+**Sessions :** `express-session`, cookie `httpOnly`. Déconnexion = `req.session.destroy()` + `res.clearCookie('connect.sid')`.
+**Auth :** routes protégées via `auth.middleware.js` (redirect HTML ou 401 API). Mots de passe : `autocomplete="new-password"` sur les champs.
+**Assets statiques** (`public/`) : cache autorisé. Pages HTML (`views/`) : no-cache obligatoire.
+
+## Conventions
+Commentaires en français pour la logique métier non évidente.
+Modifications ciblées : ne toucher que les fichiers concernés par la demande.

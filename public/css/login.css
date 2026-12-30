@@ -1,0 +1,502 @@
+/* ============================================
+   Among Us IRL — Page de connexion (cartoon)
+   Image de fond : /public/images/background/login-bg.jpg
+   ============================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Même règle que dans main.css : sans ce !important, le display: flex de
+   .login-council-screen écrase l'attribut hidden et le bouton ne peut pas
+   masquer l'écran. */
+[hidden] {
+  display: none !important;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  font-family: 'Nunito', sans-serif;
+  background-color: #1a1a2e;
+  background-image: url('/images/background/login-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  position: relative;
+}
+
+.login-page__overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(26, 26, 46, 0.55) 0%,
+    rgba(197, 17, 17, 0.25) 50%,
+    rgba(17, 119, 187, 0.35) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* --- Carte de connexion --- */
+.login-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border: 5px solid #000;
+  border-radius: 28px;
+  padding: 2.5rem 2rem;
+  box-shadow: 10px 10px 0 #000;
+  animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.login-card__header {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.login-card__badge {
+  display: inline-block;
+  background: #f5f557;
+  color: #000;
+  font-family: 'Bangers', cursive;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  padding: 0.25rem 1rem;
+  border: 3px solid #000;
+  border-radius: 50px;
+  box-shadow: 3px 3px 0 #000;
+  margin-bottom: 0.75rem;
+}
+
+.login-card__title {
+  font-family: 'Bangers', cursive;
+  font-size: 3.2rem;
+  color: #c51111;
+  -webkit-text-stroke: 2px #000;
+  paint-order: stroke fill;
+  letter-spacing: 3px;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+.login-card__subtitle {
+  color: #555;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+/* --- Message d'erreur --- */
+.login-error {
+  background: #ff3e3e;
+  color: #fff;
+  border: 3px solid #000;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  font-weight: 900;
+  font-size: 0.9rem;
+  text-align: center;
+  margin-bottom: 1.25rem;
+  box-shadow: 4px 4px 0 #000;
+  animation: shake 0.4s ease;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* --- Formulaire --- */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-group label {
+  font-weight: 900;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #333;
+}
+
+.form-group input {
+  padding: 0.85rem 1rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  border: 3px solid #000;
+  border-radius: 14px;
+  background: #f8f8f8;
+  color: #111;
+  outline: none;
+  transition: box-shadow 0.15s, background 0.15s;
+}
+
+.form-group input:focus {
+  background: #fff;
+  box-shadow: 4px 4px 0 #1177bb;
+}
+
+.form-group input::placeholder {
+  color: #aaa;
+  font-weight: 700;
+}
+
+/* --- Champ mot de passe avec bouton œil --- */
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field input {
+  width: 100%;
+  padding: 0.85rem 3rem 0.85rem 1rem;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0.25rem;
+  opacity: 0.65;
+}
+
+.password-toggle:hover {
+  opacity: 1;
+}
+
+/* --- Bouton --- */
+.btn-login {
+  margin-top: 0.5rem;
+  padding: 1rem;
+  font-family: 'Bangers', cursive;
+  font-size: 1.6rem;
+  letter-spacing: 2px;
+  color: #fff;
+  background: #1177bb;
+  border: 4px solid #000;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 6px 6px 0 #000;
+  transition: transform 0.1s, box-shadow 0.1s, background 0.15s;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+}
+
+.btn-login:hover:not(:disabled) {
+  background: #008dfc;
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 #000;
+}
+
+.btn-login:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 3px 3px 0 #000;
+}
+
+.btn-login:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btn-login__loader {
+  width: 24px;
+  height: 24px;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* --- Footer --- */
+.login-card__footer {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+
+.login-card__footer p {
+  font-size: 0.78rem;
+  color: #888;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* --- Responsive --- */
+@media (max-width: 480px) {
+  .login-card {
+    padding: 2rem 1.5rem;
+    border-radius: 22px;
+    box-shadow: 7px 7px 0 #000;
+  }
+
+  .login-card__title {
+    font-size: 2.6rem;
+  }
+}
+
+/* ============================================
+   Conseil en cours — affiché par-dessus le formulaire tant qu'un Conseil se déroule
+   ailleurs (borne fixe déconnectée en fin de Conseil, ou joueur pas encore identifié).
+   ============================================ */
+.login-council-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: radial-gradient(circle at 50% 40%, #1a2233, #05070c 80%);
+  text-align: center;
+  z-index: 10;
+  font-family: 'Nunito', sans-serif;
+  animation: login-council-pulse-bg 2.4s ease-in-out infinite;
+}
+
+@keyframes login-council-pulse-bg {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.15); }
+}
+
+.login-council-screen__icon {
+  font-size: 3.5rem;
+  animation: login-council-icon-bounce 1.2s ease-in-out infinite;
+}
+
+@keyframes login-council-icon-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.login-council-screen__title {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #f5c453;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.login-council-screen__hint {
+  font-size: 0.9rem;
+  color: #8b949e;
+  margin: 0;
+}
+
+.login-council-screen__override {
+  margin-top: 1.5rem;
+  background: none;
+  border: none;
+  color: #555;
+  font-size: 0.75rem;
+  font-family: 'Nunito', sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.login-council-screen__override:hover {
+  opacity: 1;
+}
+
+/* ============================================
+   Sabotage en cours — affiché par-dessus le formulaire, même principe que l'écran
+   Conseil ci-dessus, mais rouge et clignotant (urgence). z-index légèrement inférieur à
+   `.login-council-screen` : si les deux surviennent en même temps, le Conseil (plus
+   bloquant) reste visuellement prioritaire.
+   ============================================ */
+.login-sabotage-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: radial-gradient(circle at 50% 40%, #4a0d0d, #1a0505 80%);
+  text-align: center;
+  z-index: 9;
+  font-family: 'Nunito', sans-serif;
+  animation: login-sabotage-pulse-bg 1s ease-in-out infinite;
+}
+
+@keyframes login-sabotage-pulse-bg {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.35); }
+}
+
+.login-sabotage-screen__icon {
+  font-size: 3.5rem;
+  animation: login-sabotage-icon-blink 0.6s ease-in-out infinite;
+}
+
+@keyframes login-sabotage-icon-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.login-sabotage-screen__title {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #ff6a6a;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.login-sabotage-screen__hint {
+  font-size: 0.9rem;
+  color: #e0a3a3;
+  margin: 0;
+}
+
+.login-sabotage-screen__override {
+  margin-top: 1.5rem;
+  background: none;
+  border: none;
+  color: #d99;
+  font-size: 0.75rem;
+  font-family: 'Nunito', sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.login-sabotage-screen__override:hover {
+  opacity: 1;
+}
+
+/* ============================================
+   Fin de partie — écran de victoire affiché par-dessus tout le reste sur la page
+   de connexion quand `game:ended` arrive (borne fixe, retour depuis /joueur, etc.).
+   z-index 20 : prioritaire sur Conseil (10) et Sabotage (9).
+   ============================================ */
+.login-victory-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 3rem;
+  font-family: 'Nunito', sans-serif;
+  text-align: center;
+  animation: login-victory-pop-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes login-victory-pop-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.login-victory-screen__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.login-victory-screen__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(5, 7, 12, 0) 30%, rgba(5, 7, 12, 0.92) 100%);
+  pointer-events: none;
+}
+
+.login-victory-screen__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  max-width: 520px;
+  width: 100%;
+}
+
+.login-victory-screen__title {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #f5c453;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.login-victory-screen__avatars {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.login-victory-screen__avatars .victory-avatar img {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f5c453;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+}
+
+.login-victory-screen__avatars .victory-avatar span {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #e6edf3;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+.login-victory-screen__hint {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #8b949e;
+  line-height: 1.6;
+  margin: 0;
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accès joueurs — Among Us IRL</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/acces.css">
+</head>
+<body class="acces-page">
+  <main class="acces-card">
+    <span class="acces-card__badge">IRL Edition</span>
+    <h1 class="acces-card__title">Rejoins la partie</h1>
+    <p class="acces-card__hint">Scanne le QR code ou ouvre l'adresse ci-dessous sur ton téléphone (même WiFi).</p>
+
+    <img id="acces-qr" class="acces-card__qr" src="{{QR_DATA_URL}}" alt="QR code d'accès au jeu">
+
+    <p class="acces-card__url">
+      <a id="acces-url" href="{{BASE_URL}}">{{BASE_URL}}</a>
+    </p>
+
+    <ol class="acces-card__steps">
+      <li>Ouvre l'appareil photo ou Chrome/Safari</li>
+      <li>Scanne le QR code <strong>ou</strong> tape l'adresse</li>
+      <li>Appuie sur <strong>Activer les alertes</strong></li>
+      <li>Connecte-toi avec ton nom et mot de passe</li>
+    </ol>
+  </main>
+</body>
+</html>

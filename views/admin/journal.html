@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Journal — Among Us IRL</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-page admin-page--journal">
+  <main class="admin-container admin-container--journal">
+    <header class="page-header">
+      <h1>Journal de partie</h1>
+      <div class="journal-header__actions">
+        <a href="/admin" class="btn-secondary">← Retour Admin</a>
+        <button id="btn-logout" class="btn-logout" type="button">Déconnexion</button>
+      </div>
+    </header>
+
+    <p class="journal-intro">
+      Bienvenue, <strong id="admin-name">...</strong> —
+      <span id="journal-status">Chargement...</span>
+    </p>
+
+    <div class="journal-toolbar">
+      <label class="journal-filter">
+        <input type="checkbox" id="journal-autoscroll" checked>
+        Défilement auto
+      </label>
+      <button type="button" class="btn-secondary" id="journal-clear-view">Effacer l'affichage</button>
+    </div>
+
+    <div id="journal-feed" class="journal-feed" aria-live="polite">
+      <p class="journal-feed__empty">Aucune entrée pour l'instant.</p>
+    </div>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common/back-button-prevention.js"></script>
+  <script src="/js/journal.js"></script>
+</body>
+</html>

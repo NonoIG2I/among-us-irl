@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+mediamtx.yml
+*.log
+.DS_Store
+dist/
+.idea/
+.vscode/

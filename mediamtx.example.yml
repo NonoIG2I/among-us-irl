@@ -1,0 +1,29 @@
+# Configuration MediaMTX — Salle de Sécurité (RTSP/USB → WebRTC)
+# Copier en mediamtx.yml (non versionné, contient des identifiants) et adapter.
+#
+# Nécessite l'image avec FFmpeg : bluenviron/mediamtx:latest-ffmpeg
+# (l'image "latest" seule ne lance jamais les runOnInit).
+#
+# Ports : 8889/tcp (WebRTC HTTP), 8189/udp (WebRTC ICE), 8554/tcp (RTSP interne), 9997/tcp (API)
+
+api: yes
+
+paths:
+  cam1:
+    runOnInit: ffmpeg -hide_banner -loglevel warning -rtsp_transport tcp -i rtsp://USER:PASSWORD@CAMERA_1_IP:554/h264_stream -c:v copy -an -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:$RTSP_PORT/$MTX_PATH
+    runOnInitRestart: yes
+
+  cam2:
+    runOnInit: ffmpeg -hide_banner -loglevel warning -rtsp_transport tcp -i rtsp://USER:PASSWORD@CAMERA_2_IP:554/h264_stream -c:v copy -an -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:$RTSP_PORT/$MTX_PATH
+    runOnInitRestart: yes
+
+  # Décommenter pour une 3e caméra IP
+  # cam3:
+  #   runOnInit: ffmpeg -hide_banner -loglevel warning -rtsp_transport tcp -i rtsp://USER:PASSWORD@CAMERA_3_IP:554/h264_stream -c:v copy -an -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:$RTSP_PORT/$MTX_PATH
+  #   runOnInitRestart: yes
+
+  # cam4 : webcam USB (Linux, /dev/videoX).
+  # Si le flux ne démarre pas, essayer -input_format yuyv422 à la place de mjpeg.
+  # cam4:
+  #   runOnInit: ffmpeg -hide_banner -loglevel warning -f v4l2 -input_format mjpeg -video_size 1280x720 -framerate 30 -i /dev/video0 -c:v libx264 -preset ultrafast -tune zerolatency -an -f rtsp -rtsp_transport tcp rtsp://127.0.0.1:$RTSP_PORT/$MTX_PATH
+  #   runOnInitRestart: yes

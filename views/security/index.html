@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salle de Sécurité — Among Us IRL</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/security.css">
+</head>
+<body class="security-page">
+  <header class="security-header">
+    <h1 class="security-header__title">🚨 Salle de Sécurité</h1>
+    <span id="security-status" class="security-header__status">Connexion...</span>
+  </header>
+
+  <section id="security-camera-grid" class="security-camera-grid">
+    <!-- Cartes caméras injectées dynamiquement par security.js -->
+  </section>
+
+  <!-- Conseil en cours : masque toute la grille de caméras, identique aux joueurs -->
+  <div id="security-council-screen" class="security-council-screen" hidden>
+    <p class="security-council-screen__icon">📢</p>
+    <p class="security-council-screen__title">Conseil en cours</p>
+    <p class="security-council-screen__hint">Les caméras sont coupées pendant le Conseil.</p>
+    <audio id="security-council-audio" src="/audio/council.mp3" loop preload="auto"></audio>
+  </div>
+
+  <!-- Sabotage classique (`sabotage:started`) : même alerte rouge que les téléphones/le
+       Projecteur — masque toute la grille de caméras tant que l'Admin n'a pas résolu. -->
+  <div id="security-sabotage-screen" class="security-sabotage-screen" hidden>
+    <p class="security-sabotage-screen__icon">🚨</p>
+    <p class="security-sabotage-screen__title">SABOTAGE EN COURS</p>
+    <audio id="security-sabotage-audio" src="/audio/sabotage.mp3" loop preload="auto"></audio>
+  </div>
+
+  <!-- Brouillage des caméras (`camera:jammed`) : neige TV plein écran par-dessus la grille -->
+  <div id="security-jam-overlay" class="security-jam-overlay" hidden>
+    <div class="security-jam-overlay__noise"></div>
+    <div class="security-jam-overlay__scanlines"></div>
+    <p class="security-jam-overlay__icon">📡</p>
+    <p class="security-jam-overlay__title">SIGNAL PERDU — SABOTAGE EN COURS</p>
+    <p class="security-jam-overlay__hint">Rétablissement du signal en attente de l'animateur...</p>
+  </div>
+
+  <!-- Écran de fin de partie -->
+  <div id="security-victory-screen" class="security-victory-screen" hidden>
+    <img id="security-victory-image" class="security-victory-screen__image" src="" alt="Résultat de la partie">
+    <h1 id="security-victory-title" class="security-victory-screen__title"></h1>
+    <div id="security-victory-avatars" class="security-victory-screen__avatars"></div>
+    <audio id="security-victory-audio" src="" preload="auto"></audio>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common/back-button-prevention.js"></script>
+  <script src="/js/common/alerts.js"></script>
+  <script src="/js/security.js"></script>
+</body>
+</html>

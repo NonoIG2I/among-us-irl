@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Among Us IRL</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin-page">
+  <main class="admin-container">
+    <header class="page-header">
+      <h1>Interface Admin</h1>
+      <button id="btn-logout" class="btn-logout" type="button">Déconnexion</button>
+      <a href="/admin/journal" class="btn-secondary btn-journal-link" target="_blank" rel="noopener">📋 Journal live</a>
+    </header>
+    <p>Bienvenue, <strong id="admin-name">...</strong> !</p>
+
+    <!-- Onglets -->
+    <nav class="admin-tabs" role="tablist">
+      <button class="admin-tab is-active" type="button" data-tab="joueurs" role="tab" aria-selected="true">
+        Gestion des Joueurs
+      </button>
+      <button class="admin-tab" type="button" data-tab="missions" role="tab" aria-selected="false">
+        Gestion des Missions
+      </button>
+      <button class="admin-tab" type="button" data-tab="partie" role="tab" aria-selected="false">
+        Lancer Partie
+      </button>
+      <button class="admin-tab" type="button" data-tab="historique" role="tab" aria-selected="false">
+        Historique
+      </button>
+    </nav>
+
+    <!-- Onglet : Gestion des Joueurs -->
+    <section class="admin-panel is-active" id="panel-joueurs" role="tabpanel">
+      <div class="players-grid" id="players-grid">
+        <!-- Cartes joueurs injectées dynamiquement par admin.js -->
+      </div>
+
+      <form class="player-form" id="player-form">
+        <h2 class="player-form__title" id="player-form-title">Ajouter un joueur</h2>
+        <input type="hidden" id="player-id" value="">
+
+        <div class="form-group">
+          <label for="player-nom">Nom</label>
+          <input type="text" id="player-nom" name="nom" placeholder="Nom du joueur" autocomplete="off" required>
+        </div>
+
+        <div class="form-group">
+          <label for="player-mdp">Mot de passe</label>
+          <input type="text" id="player-mdp" name="mdp" placeholder="Mot de passe" autocomplete="new-password" required>
+        </div>
+
+        <div class="form-group">
+          <label>Avatar</label>
+          <div class="dropzone" id="dropzone">
+            <img class="dropzone__preview" id="dropzone-preview" src="/img/avatars/default_avatar.png" alt="Aperçu avatar">
+            <p class="dropzone__text">
+              Glisse une image ici<br>ou <span class="dropzone__browse">clique pour choisir un fichier</span>
+            </p>
+            <input type="file" id="player-photo" name="photo" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+          </div>
+        </div>
+
+        <div class="player-form__actions">
+          <button type="submit" class="btn-primary" id="player-form-submit">Ajouter</button>
+          <button type="button" class="btn-secondary" id="player-form-cancel" hidden>Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Onglet : Gestion des Missions -->
+    <section class="admin-panel" id="panel-missions" role="tabpanel">
+      <div class="missions-grid" id="missions-grid">
+        <!-- Cartes missions injectées dynamiquement par admin.js -->
+      </div>
+
+      <form class="mission-form" id="mission-form">
+        <h2 class="mission-form__title" id="mission-form-title">Ajouter une mission</h2>
+        <input type="hidden" id="mission-id" value="">
+
+        <div class="form-group">
+          <label for="mission-titre">Titre</label>
+          <input type="text" id="mission-titre" name="titre" placeholder="Titre de la mission" autocomplete="off" required>
+        </div>
+
+        <div class="form-group">
+          <label for="mission-type">Type de mission</label>
+          <select id="mission-type" name="type_mission">
+            <option value="question_reponse">Question / Réponse</option>
+            <option value="qcm">QCM</option>
+            <option value="multi_reponses">Multi-réponses</option>
+            <option value="validation_admin">Validation Admin</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="mission-consigne">Consigne</label>
+          <textarea id="mission-consigne" name="consigne" placeholder="Consigne / question donnée au joueur" rows="3" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Image (optionnelle)</label>
+          <div class="dropzone dropzone--mission" id="mission-dropzone">
+            <img class="dropzone__preview dropzone__preview--mission" id="mission-dropzone-preview" src="" alt="Aperçu image mission" hidden>
+            <p class="dropzone__text" id="mission-dropzone-text">
+              Glisse une image ici<br>ou <span class="dropzone__browse">clique pour choisir un fichier</span>
+            </p>
+            <input type="file" id="mission-photo" name="image" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+          </div>
+          <button type="button" class="btn-remove-image" id="mission-remove-image" hidden>✕ Retirer l'image</button>
+        </div>
+
+        <!-- Bloc spécifique : question_reponse -->
+        <div class="mission-type-block" data-type-block="question_reponse">
+          <div class="form-group">
+            <label for="mission-reponse-simple">Réponse attendue</label>
+            <input type="text" id="mission-reponse-simple" placeholder="Réponse attendue" autocomplete="off">
+          </div>
+        </div>
+
+        <!-- Bloc spécifique : qcm -->
+        <div class="mission-type-block" data-type-block="qcm">
+          <div class="form-group">
+            <label>Options de réponse <span class="hint-inline">(sélectionne la bonne réponse)</span></label>
+            <div class="qcm-options" id="qcm-options">
+              <!-- Lignes d'options injectées dynamiquement -->
+            </div>
+            <button type="button" class="btn-add" id="qcm-add-option">+ Ajouter une option</button>
+          </div>
+        </div>
+
+        <!-- Bloc spécifique : multi_reponses -->
+        <div class="mission-type-block" data-type-block="multi_reponses">
+          <div class="form-group">
+            <label>Éléments à faire deviner</label>
+            <div class="multi-elements" id="multi-elements">
+              <!-- Lignes d'éléments injectées dynamiquement -->
+            </div>
+            <button type="button" class="btn-add" id="multi-add-element">+ Ajouter un élément</button>
+          </div>
+        </div>
+
+        <!-- Bloc spécifique : validation_admin -->
+        <!-- Pas de champ supplémentaire : la validation est accordée manuellement
+             par l'animateur depuis la page admin, sans code partageable. -->
+        <div class="mission-type-block" data-type-block="validation_admin">
+          <p class="hint validation-admin-hint">Cette mission sera validée manuellement par l'animateur depuis l'interface admin.</p>
+        </div>
+
+        <div class="mission-form__actions">
+          <button type="submit" class="btn-primary" id="mission-form-submit">Ajouter</button>
+          <button type="button" class="btn-secondary" id="mission-form-cancel" hidden>Annuler</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Onglet : Lancer Partie -->
+    <section class="admin-panel" id="panel-partie" role="tabpanel">
+
+      <!-- Vue Liste : bibliothèque de parties en attente -->
+      <div class="partie-liste" id="partie-liste">
+        <div class="partie-liste__header">
+          <h2 class="partie-liste__title">Parties en attente</h2>
+          <button type="button" class="btn-primary" id="partie-nouvelle-btn">+ Créer une nouvelle partie</button>
+        </div>
+        <p class="hint">Crée autant de parties que tu veux, puis lance celle de ton choix. Une seule partie peut être active à la fois.</p>
+        <div id="partie-liste-items" class="partie-liste__items">
+          <p class="partie-liste__empty">Chargement...</p>
+        </div>
+      </div>
+
+      <!-- Vue Configuration : création d'une nouvelle partie -->
+      <div class="partie-config is-hidden" id="partie-config" hidden>
+        <button type="button" class="btn-secondary btn-retour-liste" id="partie-retour-liste">← Retour à la liste</button>
+
+        <div class="partie-section">
+          <div class="form-group">
+            <label for="partie-nom">Nom de la partie <span class="hint-inline">(optionnel)</span></label>
+            <input type="text" id="partie-nom" maxlength="100" placeholder="Ex. Soirée du 26 juillet" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="partie-section">
+          <div class="partie-section__header">
+            <h2 class="partie-section__title">Joueurs</h2>
+            <button type="button" class="btn-toggle-all" id="partie-joueurs-toggle-all">Tout sélectionner</button>
+          </div>
+          <div class="selection-grid" id="partie-joueurs-grid">
+            <!-- Cases joueurs injectées dynamiquement par admin.js -->
+          </div>
+        </div>
+
+        <div class="partie-section">
+          <div class="partie-section__header">
+            <h2 class="partie-section__title">Missions</h2>
+            <button type="button" class="btn-toggle-all" id="partie-missions-toggle-all">Tout sélectionner</button>
+          </div>
+          <div class="selection-grid selection-grid--missions" id="partie-missions-grid">
+            <!-- Cases missions injectées dynamiquement par admin.js -->
+          </div>
+        </div>
+
+        <div class="partie-section">
+          <h2 class="partie-section__title">Rôles spéciaux</h2>
+          <p class="hint">Clique sur un rôle pour l'activer : il sera attribué à un joueur différent, en plus des saboteurs.</p>
+          <div class="roles-chips" id="partie-roles-chips">
+            <!-- Chips rôles injectées dynamiquement par admin.js -->
+          </div>
+        </div>
+
+        <div class="partie-section partie-section--options">
+          <div class="form-group">
+            <label for="partie-nb-saboteurs">Nombre de Saboteurs</label>
+            <input type="number" id="partie-nb-saboteurs" min="0" value="1">
+          </div>
+          <div class="form-group">
+            <label for="partie-nb-missions">Missions par joueur</label>
+            <input type="number" id="partie-nb-missions" min="1" value="5">
+          </div>
+        </div>
+
+        <div class="partie-section partie-section--limites">
+          <h2 class="partie-section__title">Temps &amp; limites</h2>
+          <p class="hint">Ces réglages définissent les décomptes affichés aux joueurs (indicatifs) et les quotas d'actions. Modifiables en BDD à tout moment pendant une partie.</p>
+
+          <div class="partie-limites-groupe">
+            <h3 class="partie-limites-groupe__titre">⏱️ Conseil &amp; Sabotage</h3>
+            <p class="partie-limites-groupe__desc">Durées indicatives affichées sur les téléphones et le projecteur. Elles n'arrêtent pas automatiquement l'action — l'animateur garde la main.</p>
+            <div class="partie-temps-grid">
+              <div class="form-group">
+                <label for="partie-duree-conseil">Durée Conseil (min)</label>
+                <input type="number" id="partie-duree-conseil" min="0" value="5">
+                <span class="partie-champ-aide">Temps de discussion après révélation des morts.</span>
+              </div>
+              <div class="form-group">
+                <label for="partie-duree-sabotage">Durée résolution Sabotage (min)</label>
+                <input type="number" id="partie-duree-sabotage" min="0" value="5">
+                <span class="partie-champ-aide">Décompte affiché pendant un sabotage actif.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="partie-limites-groupe">
+            <h3 class="partie-limites-groupe__titre">💣 Sabotage — quota d'équipe</h3>
+            <p class="partie-limites-groupe__desc">Partagé entre <strong>tous les imposteurs</strong>. Si la limite est 2 entre deux Conseils, peu importe qui déclenche : 2 sabotages max pour l'équipe entière.</p>
+            <div class="partie-temps-grid">
+              <div class="form-group">
+                <label for="partie-max-sabotages-partie">Sabotages max / partie</label>
+                <input type="number" id="partie-max-sabotages-partie" min="0" value="3">
+              </div>
+              <div class="form-group">
+                <label for="partie-max-sabotages-conseil">Sabotages max / entre Conseils</label>
+                <input type="number" id="partie-max-sabotages-conseil" min="0" value="1">
+              </div>
+              <div class="form-group">
+                <label for="partie-cooldown-sabotage">Cooldown entre sabotages (min)</label>
+                <input type="number" id="partie-cooldown-sabotage" min="0" value="5">
+                <span class="partie-champ-aide">Temps d'attente pour toute l'équipe après un sabotage.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="partie-limites-groupe">
+            <h3 class="partie-limites-groupe__titre">🔪 Kills — par imposteur</h3>
+            <p class="partie-limites-groupe__desc">Chaque imposteur a son propre compteur de kills et son propre cooldown. Deux imposteurs = deux quotas indépendants.</p>
+            <div class="partie-temps-grid">
+              <div class="form-group">
+                <label for="partie-max-kills-conseil">Kills max / entre Conseils</label>
+                <input type="number" id="partie-max-kills-conseil" min="0" value="2">
+              </div>
+              <div class="form-group">
+                <label for="partie-cooldown-kill">Cooldown entre kills (min)</label>
+                <input type="number" id="partie-cooldown-kill" min="0" value="5">
+                <span class="partie-champ-aide">Délai personnel après chaque kill d'un imposteur.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="partie-limites-groupe">
+            <h3 class="partie-limites-groupe__titre">📡 Brouillage caméras — par imposteur</h3>
+            <p class="partie-limites-groupe__desc">Coupe la Salle de Sécurité (écran « neige TV »). Chaque imposteur a <strong>son quota</strong> et <strong>son cooldown</strong>. Un imposteur qui a épuisé le sien peut encore agir via kill/sabotage ; un autre imposteur peut brouiller s'il lui reste des utilisations.</p>
+            <div class="partie-temps-grid">
+              <div class="form-group">
+                <label for="partie-max-brouillages-partie">Brouillages max / partie</label>
+                <input type="number" id="partie-max-brouillages-partie" min="0" value="2">
+              </div>
+              <div class="form-group">
+                <label for="partie-max-brouillages-conseil">Brouillages max / entre Conseils</label>
+                <input type="number" id="partie-max-brouillages-conseil" min="0" value="1">
+              </div>
+              <div class="form-group">
+                <label for="partie-cooldown-cameras">Cooldown entre brouillages (min)</label>
+                <input type="number" id="partie-cooldown-cameras" min="0" value="10">
+                <span class="partie-champ-aide">Délai personnel après chaque brouillage d'un imposteur.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="partie-limites-groupe">
+            <h3 class="partie-limites-groupe__titre">📡 Réparation caméras</h3>
+            <p class="partie-limites-groupe__desc">Quand les caméras sont brouillées, <strong>tout joueur vivant</strong> peut scanner le bon terminal QR. L'<strong>Ingénieur</strong> a en plus un bouton de réparation directe dans Outils (sans scan).</p>
+            <p class="partie-limites-groupe__desc">
+              <a class="btn-secondary btn-postes-reparation" href="/admin/postes-reparation" target="_blank" rel="noopener">🖨️ Générer / imprimer les 5 QR codes</a>
+            </p>
+          </div>
+
+          <div class="partie-limites-groupe">
+            <h3 class="partie-limites-groupe__titre">🔧 Ingénieur</h3>
+            <p class="partie-limites-groupe__desc">Réparation des Sabotages et des brouillages caméras (bouton direct, sans QR).</p>
+            <div class="partie-temps-grid">
+              <div class="form-group">
+                <label for="partie-max-reparations-ingenieur">Réparations Sabotage max / partie</label>
+                <input type="number" id="partie-max-reparations-ingenieur" min="0" value="1">
+              </div>
+              <div class="form-group">
+                <label for="partie-max-recharges-cameras-ingenieur">Réparations caméras max / partie</label>
+                <input type="number" id="partie-max-recharges-cameras-ingenieur" min="0" value="1">
+                <span class="partie-champ-aide">Hors sabotage — bouton direct sur le téléphone de l'Ingénieur.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="partie-section">
+          <h2 class="partie-section__title">Mode de Conseil</h2>
+          <p class="hint">Choix définitif pour cette partie (non modifiable après le lancement).</p>
+          <div class="mode-vote-chips" id="partie-mode-vote-chips">
+            <label class="mode-vote-chip">
+              <input type="radio" name="partie-mode-vote" value="manuel" checked>
+              <span>✋ Manuel <small>(l'animateur éjecte lui-même, comportement actuel)</small></span>
+            </label>
+            <label class="mode-vote-chip">
+              <input type="radio" name="partie-mode-vote" value="vote">
+              <span>🗳️ Vote <small>(les joueurs vivants votent sur leur téléphone)</small></span>
+            </label>
+          </div>
+        </div>
+
+        <p class="partie-config__error" id="partie-config-error" hidden></p>
+
+        <button type="button" class="btn-primary btn-creer-partie" id="partie-creer-btn">Créer la partie</button>
+      </div>
+
+      <!-- Vue Lobby : SAS d'attente une fois la partie créée -->
+      <div class="partie-lobby is-hidden" id="partie-lobby" hidden>
+        <button type="button" class="btn-secondary btn-retour-liste" id="lobby-retour-liste">← Retour à la liste</button>
+        <h2 class="partie-lobby__title">Partie en attente <span id="partie-lobby-id"></span></h2>
+        <p class="hint">Modifie les rôles si l'aléatoire ne te convient pas, puis lance la partie quand tout le monde est prêt.</p>
+
+        <div class="lobby-participants" id="lobby-participants">
+          <!-- Lignes participants injectées dynamiquement par admin.js -->
+        </div>
+
+        <div class="lobby-actions">
+          <button type="button" class="btn-secondary" id="lobby-save-roles">Enregistrer les rôles</button>
+          <button type="button" class="btn-delete" id="lobby-delete-partie">Supprimer la partie</button>
+          <button type="button" class="btn-primary btn-lancer" id="lobby-lancer">LANCER</button>
+        </div>
+      </div>
+
+      <!-- Vue Tableau de bord Live : supervision de la partie en cours -->
+      <div class="partie-dashboard is-hidden" id="partie-dashboard" hidden>
+        <div class="dashboard-actions">
+          <button type="button" class="btn-dashboard-action btn-dashboard-action--sabotage" id="dashboard-sabotage">💣 Sabotage</button>
+          <button type="button" class="btn-dashboard-action btn-dashboard-action--cameras" id="dashboard-cameras">📡 Brouiller les Caméras</button>
+          <p id="dashboard-poste-reparation" class="dashboard-poste-reparation" hidden></p>
+          <button type="button" class="btn-dashboard-action btn-dashboard-action--conseil-appel" id="dashboard-conseil">📢 Appeler un Conseil</button>
+          <button type="button" class="btn-dashboard-action btn-dashboard-action--imposteurs" id="dashboard-victoire-imposteurs">🔪 Victoire Imposteurs (Sabotage non réparé)</button>
+          <button type="button" class="btn-dashboard-action btn-dashboard-action--danger" id="dashboard-terminer">Terminer la partie</button>
+          <a class="btn-dashboard-action btn-dashboard-action--projecteur" id="dashboard-ouvrir-projecteur" href="/projecteur" target="_blank" rel="noopener">Ouvrir le Projecteur</a>
+          <a class="btn-dashboard-action btn-dashboard-action--securite" id="dashboard-ouvrir-securite" href="/admin/cameras" target="_blank" rel="noopener">Surveillance Caméras</a>
+        </div>
+
+        <!-- Barre Conseil — visible UNIQUEMENT pendant un Conseil (jeu.en_conseil = 1) -->
+        <div class="dashboard-council-bar" id="dashboard-council-bar" hidden>
+          <p class="dashboard-council-bar__title">📢 Conseil en cours <span id="dashboard-council-phase"></span></p>
+          <p class="dashboard-council-bar__progress" id="dashboard-vote-progress" hidden></p>
+          <div class="dashboard-council-bar__actions">
+            <button type="button" class="btn-dashboard-action btn-dashboard-action--conseil" id="dashboard-audio-off">🔇 Éteindre l'audio (Voir les morts)</button>
+            <button type="button" class="btn-dashboard-action btn-dashboard-action--vote-ouvrir" id="dashboard-vote-ouvrir" hidden>🗳️ Ouvrir le vote</button>
+            <button type="button" class="btn-dashboard-action btn-dashboard-action--vote-cloturer" id="dashboard-vote-cloturer" hidden>🔒 Clôturer le vote</button>
+            <button type="button" class="btn-dashboard-action btn-dashboard-action--conseil-fin" id="dashboard-fin-conseil">✅ Fin de Conseil</button>
+          </div>
+        </div>
+
+        <!-- Panneau règles & cooldowns — visible pendant la partie en cours -->
+        <section class="dashboard-limites" id="dashboard-limites" hidden>
+          <details class="dashboard-limites__details" open>
+            <summary class="dashboard-limites__summary">⚙️ Règles &amp; cooldowns en direct</summary>
+            <div class="dashboard-limites__content" id="dashboard-limites-content">
+              <p class="dashboard-limites__loading">Chargement...</p>
+            </div>
+          </details>
+        </section>
+
+        <h2 class="partie-dashboard__title">Supervision des joueurs <span id="partie-dashboard-id"></span></h2>
+        <div class="dashboard-players-grid" id="dashboard-players-grid">
+          <!-- Cartes joueurs (supervision) injectées dynamiquement par admin.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Onglet : Historique des parties terminées -->
+    <section class="admin-panel" id="panel-historique" role="tabpanel">
+      <h2 class="historique__title">Parties terminées</h2>
+      <p class="hint">Consulte le journal complet de chaque partie passée (kills, conseils, votes, sabotages…).</p>
+      <div id="historique-liste" class="historique-liste">
+        <p class="historique-liste__empty">Chargement...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Recadrage de l'avatar — s'ouvre juste après le glisser-déposer/choix d'un fichier
+       photo, pour laisser l'animateur repositionner/zoomer l'image avant l'enregistrement
+       (sinon le cercle de l'avatar se recadre automatiquement au centre et peut couper un
+       visage mal cadré dans la photo d'origine). -->
+  <div class="avatar-cropper-overlay" id="avatar-cropper-overlay" hidden>
+    <div class="avatar-cropper-box">
+      <h3 class="avatar-cropper-box__title">Recadrer l'avatar</h3>
+      <div class="avatar-cropper-viewport" id="avatar-cropper-viewport">
+        <img class="avatar-cropper-image" id="avatar-cropper-image" src="" alt="Image à recadrer" draggable="false">
+      </div>
+      <label class="avatar-cropper-zoom">
+        🔍
+        <input type="range" id="avatar-cropper-zoom-input" min="100" max="300" value="100">
+      </label>
+      <p class="avatar-cropper-hint">Glisse l'image pour la repositionner dans le cercle, ajuste le zoom si besoin.</p>
+      <div class="avatar-cropper-actions">
+        <button type="button" class="btn-secondary" id="avatar-cropper-cancel">Annuler</button>
+        <button type="button" class="btn-primary" id="avatar-cropper-confirm">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Panneau de détail du joueur (missions + validation manuelle) -->
+  <div class="player-detail-overlay is-hidden" id="player-detail-overlay" hidden>
+    <aside class="player-detail-panel">
+      <button type="button" class="player-detail-panel__close" id="player-detail-close" aria-label="Fermer">✕</button>
+      <div class="player-detail-panel__header">
+        <img class="player-detail-panel__avatar" id="player-detail-avatar" src="" alt="">
+        <div>
+          <h2 class="player-detail-panel__nom" id="player-detail-nom"></h2>
+          <p class="player-detail-panel__meta" id="player-detail-meta"></p>
+        </div>
+      </div>
+      <div class="player-detail-panel__limites" id="player-detail-limites" hidden></div>
+      <div class="player-detail-panel__missions" id="player-detail-missions">
+        <!-- Missions du joueur injectées dynamiquement par admin.js -->
+      </div>
+    </aside>
+  </div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common/back-button-prevention.js"></script>
+  <script src="/js/common/decompte.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

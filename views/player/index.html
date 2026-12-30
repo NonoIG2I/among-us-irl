@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Joueur — Among Us IRL</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/alerts.css">
+</head>
+<body>
+  <!-- Écran plein écran affiché si aucune partie en cours (ou si ce joueur n'y participe pas) -->
+  <div id="player-error-screen" class="player-error-screen" hidden>
+    <p class="player-error-screen__message">Erreur : pas de partie en cours</p>
+    <div class="player-account-actions">
+      <button type="button" class="btn-change-password" data-action="open-password">🔒 Mot de passe</button>
+      <button type="button" class="btn-logout" data-action="logout">Déconnexion</button>
+    </div>
+  </div>
+
+  <!-- Conseil — PHASE 1/2 : remplace TOUT l'écran de jeu (retour à une vue d'attente).
+       Un joueur qui se reconnecte pendant un Conseil tombe automatiquement ici (état
+       lu depuis la BDD via en_conseil), sans jamais retrouver l'accès aux missions. -->
+  <div id="player-council-screen" class="player-council-screen" hidden>
+    <p class="player-council-screen__icon">📢</p>
+    <p class="player-council-screen__title">Conseil en cours</p>
+    <p class="player-council-screen__hint">Écoutez les débats... la partie reprendra bientôt.</p>
+    <audio id="council-audio" src="/audio/council.mp3" loop preload="auto"></audio>
+  </div>
+
+  <!-- Conseil — Mode "vote" : écran de vote pour les joueurs vivants (phase_conseil = 'vote').
+       Les morts restent sur #player-council-screen. -->
+  <div id="player-vote-screen" class="player-vote-screen" hidden>
+    <h2 class="player-vote-screen__title">Qui est l'Imposteur ?</h2>
+    <p class="player-vote-screen__hint">Appuie sur un joueur pour voter</p>
+    <div id="player-vote-grid" class="player-vote-grid"></div>
+    <button id="btn-vote-skip" class="btn-vote-skip" type="button">Passer</button>
+    <p id="player-vote-status" class="player-vote-status"></p>
+  </div>
+
+  <!-- Sabotage — remplace TOUT l'écran de jeu (masque les missions) tant que l'Admin
+       n'a pas résolu le sabotage. Le bouton "Diagnostic / Outils" est le Caméléon de
+       cet écran : inoffensif pour Crewmate/Médecin, il ouvre discrètement la modale de
+       Kill pour un Imposteur — ou la modale Outils pour l'Ingénieur — sans jamais se faire
+       démasquer par-dessus l'alerte rouge. -->
+  <div id="player-sabotage-screen" class="player-sabotage-screen" hidden>
+    <p class="player-sabotage-screen__icon">🚨</p>
+    <p class="player-sabotage-screen__title">SABOTAGE EN COURS</p>
+    <p class="player-sabotage-screen__hint">Rends-toi au point de réparation le plus proche !</p>
+    <p id="player-sabotage-countdown" class="screen-countdown" hidden></p>
+    <button id="btn-diagnostic" class="btn-diagnostic" type="button">🛠️ Diagnostic / Outils</button>
+    <audio id="sabotage-audio" src="/audio/sabotage.mp3" loop preload="auto"></audio>
+  </div>
+
+  <!-- Écran de victoire — plein écran, affiché sur TOUS les écrans sauf l'Admin -->
+  <div id="player-victory-screen" class="player-victory-screen" hidden>
+    <img id="victory-image" class="player-victory-screen__image" src="" alt="Résultat de la partie">
+    <h1 id="victory-title" class="player-victory-screen__title"></h1>
+    <div id="victory-avatars" class="player-victory-screen__avatars"></div>
+    <audio id="victory-audio" src="" preload="auto"></audio>
+  </div>
+
+  <!-- Flash plein écran rouge — UNIQUEMENT lors d'un Kill par un Imposteur -->
+  <div id="player-killed-flash" class="player-killed-flash" hidden>
+    <p class="player-killed-flash__icon">💀</p>
+    <p class="player-killed-flash__text">ÉLIMINÉ</p>
+  </div>
+
+  <!-- Écran principal — IDENTIQUE pour tout le monde (Crewmate, Imposteur, Médecin...) :
+       c'est ce qui garantit qu'un "Screen-Peeking" ne démasque jamais un rôle. -->
+  <main id="player-game-screen" class="container player-screen" hidden>
+    <header class="page-header">
+      <div class="player-screen__identity">
+        <img id="player-avatar" class="player-screen__avatar" src="/img/avatars/default_avatar.png" alt="Avatar">
+        <div class="player-screen__identity-text">
+          <h1 id="player-name">...</h1>
+        </div>
+      </div>
+      <div class="player-header-actions">
+        <div class="player-header-buttons">
+          <button type="button" class="btn-change-password" data-action="open-password">🔒 Mot de passe</button>
+          <button type="button" class="btn-logout" data-action="logout">Déconnexion</button>
+        </div>
+      </div>
+    </header>
+
+    <p id="player-dead-banner" class="player-dead-banner" hidden>💀 Tu es éliminé — tu peux encore terminer tes missions.</p>
+
+    <section class="player-progress">
+      <p class="player-progress__label">Ta progression</p>
+      <div class="player-progress__bar">
+        <div id="player-progress-fill" class="player-progress__fill" style="width: 0%"></div>
+      </div>
+      <p id="player-progress-text" class="player-progress__text">0 / 0 missions</p>
+    </section>
+
+    <section id="player-missions-list" class="player-missions-list"></section>
+
+    <div class="player-actions">
+      <button id="btn-appeler-conseil" class="btn-conseil" type="button">📢 Appeler le Conseil</button>
+      <button id="btn-outils" class="btn-outils" type="button">🛠️ Outils</button>
+    </div>
+  </main>
+
+  <!-- Bouton flottant Notes — visible pendant le jeu et le Sabotage -->
+  <button id="btn-notes-fab" class="btn-notes-fab" type="button" hidden aria-label="Mes notes">
+    📝
+    <span id="btn-notes-fab-dot" class="btn-notes-fab__dot" hidden></span>
+  </button>
+
+  <!-- Modale Notes privées -->
+  <div id="modal-notes" class="modal-overlay modal-overlay--notes" hidden>
+    <div class="modal-box modal-box--notes">
+      <button class="modal-close" data-action="close-notes" type="button">✕</button>
+      <h2 class="modal-box__title">📝 Mes notes</h2>
+      <p class="modal-notes__hint">Privées — visibles uniquement par toi, sauvegardées pour cette partie.</p>
+      <textarea id="notes-textarea" class="modal-notes__textarea" rows="8" maxlength="10000" placeholder="Suspects, observations, codes…" readonly></textarea>
+      <p id="notes-status" class="modal-notes__status" hidden></p>
+      <div class="modal-notes__actions">
+        <button id="btn-notes-modifier" class="btn-notes-action btn-notes-action--edit" type="button">✏️ Modifier</button>
+        <button id="btn-notes-enregistrer" class="btn-notes-action btn-notes-action--save" type="button" hidden>💾 Enregistrer</button>
+        <button id="btn-notes-supprimer" class="btn-notes-action btn-notes-action--delete" type="button">🗑️ Supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale "Outils" générique — Crewmate sans capacité active -->
+  <div id="modal-outils-generic" class="modal-overlay" hidden>
+    <div class="modal-box">
+      <button class="modal-close" data-action="close-generic" type="button">✕</button>
+      <h2 class="modal-box__title">🛠️ Outils</h2>
+      <p class="modal-generic__message">📡 Aucun signal détecté.</p>
+      <p class="modal-generic__hint">Continue tes missions et reste attentif en cas de Conseil !</p>
+      <div class="modal-signalement-section" hidden>
+        <p class="modal-imposteur__section-title">Signalement</p>
+        <p class="modal-signalement__hint">Si tu as été tué et que l'Imposteur n'a pas encore validé le Kill dans l'app.</p>
+        <button class="btn-signalement-mort" type="button">💀 Je suis mort</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale "Outils" — rôles spéciaux Crewmate (Shérif, Ingénieur, Détective, passifs…) -->
+  <div id="modal-outils-role" class="modal-overlay modal-overlay--role" hidden>
+    <div class="modal-box modal-box--role">
+      <button class="modal-close" data-action="close-role" type="button">✕</button>
+      <h2 class="modal-box__title">🛠️ Outils — <span id="modal-role-titre"></span></h2>
+      <p id="modal-role-description" class="modal-role__description"></p>
+      <p id="modal-role-partenaire" class="modal-role__partenaire" hidden></p>
+      <p id="modal-role-indispo" class="modal-role__indispo" hidden>Capacités indisponibles (mort, Conseil ou Sabotage en cours).</p>
+
+      <p id="modal-ingenieur-cameras-badge" class="player-cameras-badge modal-cameras-badge player-cameras-badge--ok" hidden></p>
+      <p id="modal-ingenieur-cameras-scan-hint" class="ingenieur-cameras-scan-hint" hidden>
+        Répare via le bouton ci-dessous ou en scannant un terminal QR.
+      </p>
+
+      <div id="modal-role-actions-sherif" class="modal-role__actions" hidden>
+        <p class="modal-imposteur__section-title">Ton tir (une fois par partie)</p>
+        <button id="btn-sherif-kill" class="btn-sherif-kill" type="button">🔫 Tirer</button>
+        <div id="sherif-target-view" class="kill-target-view" hidden>
+          <p class="modal-imposteur__section-title">Choisis une cible</p>
+          <ul id="sherif-target-list" class="kill-target-list"></ul>
+          <button id="btn-sherif-cancel" class="btn-kill-cancel" type="button">Annuler</button>
+        </div>
+      </div>
+
+      <div id="modal-role-actions-ingenieur" class="modal-role__actions" hidden>
+        <button id="btn-ingenieur-sabotage" class="btn-ingenieur-sabotage" type="button">🛠️ Résoudre le Sabotage</button>
+        <p id="ingenieur-sabotage-countdown" class="imposteur-action__countdown" hidden></p>
+        <button id="btn-ingenieur-cameras" class="btn-ingenieur-cameras" type="button">📡 Réparer les Caméras</button>
+        <p id="ingenieur-cameras-countdown" class="imposteur-action__countdown" hidden></p>
+      </div>
+
+      <div id="modal-role-actions-detective" class="modal-role__actions modal-detective" hidden>
+        <p class="modal-role__hint">Dossier mis à jour à la fin de chaque Conseil. Causes visibles, jamais le nom du tueur.</p>
+        <div id="detective-dossier" class="detective-dossier">
+          <p class="detective-dossier__empty">Aucun Conseil terminé pour l'instant.</p>
+        </div>
+        <details class="detective-historique">
+          <summary>Toutes les morts de la partie</summary>
+          <ul id="detective-historique-morts" class="detective-morts-list"></ul>
+        </details>
+        <div id="detective-votes-detail" class="detective-votes-detail" hidden>
+          <button type="button" class="detective-votes-detail__back" data-action="detective-votes-back">← Retour</button>
+          <h3 id="detective-votes-detail-title" class="detective-votes-detail__title"></h3>
+          <ul id="detective-votes-detail-list" class="detective-votes-list"></ul>
+        </div>
+      </div>
+
+      <div class="modal-signalement-section" hidden>
+        <p class="modal-imposteur__section-title">Signalement</p>
+        <p class="modal-signalement__hint">Si tu as été tué et que l'Imposteur n'a pas encore validé le Kill dans l'app.</p>
+        <button class="btn-signalement-mort" type="button">💀 Je suis mort</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale "Outils" secrète — visible UNIQUEMENT si Imposteur en vie -->
+  <div id="modal-outils-imposteur" class="modal-overlay modal-overlay--imposteur" hidden>
+    <div class="modal-box modal-box--imposteur">
+      <button class="modal-close" data-action="close-imposteur" type="button">✕</button>
+      <h2 class="modal-box__title modal-box__title--imposteur">🔪 Signal du Saboteur</h2>
+
+      <div class="modal-imposteur__section">
+        <p class="modal-imposteur__section-title">Tes alliés</p>
+        <ul id="allies-list" class="allies-list"></ul>
+      </div>
+
+      <p id="modal-imposteur-cameras-badge" class="player-cameras-badge modal-cameras-badge player-cameras-badge--ok" hidden></p>
+
+      <div class="modal-imposteur__actions">
+        <div class="imposteur-action">
+          <button id="btn-kill" class="btn-kill" type="button">🔪 KILL</button>
+          <p id="kill-countdown" class="imposteur-action__countdown" hidden></p>
+        </div>
+        <div class="imposteur-action">
+          <button id="btn-sabotage" class="btn-sabotage" type="button">💣 Sabotage</button>
+          <p id="sabotage-countdown" class="imposteur-action__countdown" hidden></p>
+        </div>
+        <div class="imposteur-action">
+          <button id="btn-cameras" class="btn-cameras" type="button">📡 Brouiller les Caméras</button>
+          <p id="cameras-countdown" class="imposteur-action__countdown" hidden></p>
+        </div>
+      </div>
+
+      <div id="kill-target-view" class="kill-target-view" hidden>
+        <p class="modal-imposteur__section-title">Choisis une cible</p>
+        <ul id="kill-target-list" class="kill-target-list"></ul>
+        <button id="btn-kill-cancel" class="btn-kill-cancel" type="button">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale "Outils" secrète — visible UNIQUEMENT si Médecin (Monitoring : voit les
+       morts en direct, mais n'a aucune action — sa vue de jeu reste le Caméléon). -->
+  <div id="modal-outils-medecin" class="modal-overlay modal-overlay--medecin" hidden>
+    <div class="modal-box modal-box--medecin">
+      <button class="modal-close" data-action="close-medecin" type="button">✕</button>
+      <h2 class="modal-box__title modal-box__title--medecin">🩺 Monitoring</h2>
+      <p id="modal-medecin-indispo" class="modal-role__indispo" hidden>Capacités indisponibles (mort, Conseil ou Sabotage en cours).</p>
+      <p id="modal-medecin-hint" class="modal-medecin__hint">État réel de tous les participants, mis à jour en direct. Alerte à chaque élimination.</p>
+      <ul id="medecin-joueurs-list" class="medecin-joueurs-list"></ul>
+      <div class="modal-signalement-section" hidden>
+        <p class="modal-imposteur__section-title">Signalement</p>
+        <p class="modal-signalement__hint">Si tu as été tué et que l'Imposteur n'a pas encore validé le Kill dans l'app.</p>
+        <button class="btn-signalement-mort" type="button">💀 Je suis mort</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale changement de mot de passe -->
+  <div id="modal-password" class="modal-overlay" hidden>
+    <div class="modal-box modal-box--password">
+      <button class="modal-close" data-action="close-password" type="button">✕</button>
+      <h2 class="modal-box__title">🔒 Modifier mon mot de passe</h2>
+      <p class="modal-password__hint">Le nouveau mot de passe remplacera l'ancien pour tes prochaines connexions.</p>
+      <form id="password-form" class="modal-password__form" autocomplete="off">
+        <div class="modal-password__field">
+          <label for="player-mdp-nouveau">Nouveau mot de passe</label>
+          <div class="password-field password-field--dark" data-password-toggle>
+            <input
+              type="password"
+              id="player-mdp-nouveau"
+              name="mdp"
+              placeholder="••••••••"
+              required
+              autocomplete="new-password"
+            >
+            <button
+              type="button"
+              class="password-toggle"
+              data-action="toggle-password"
+              aria-label="Afficher le mot de passe"
+              tabindex="-1"
+            >👁</button>
+          </div>
+        </div>
+        <div class="modal-password__field">
+          <label for="player-mdp-confirm">Confirmer le mot de passe</label>
+          <div class="password-field password-field--dark" data-password-toggle>
+            <input
+              type="password"
+              id="player-mdp-confirm"
+              name="mdp_confirm"
+              placeholder="••••••••"
+              required
+              autocomplete="new-password"
+            >
+            <button
+              type="button"
+              class="password-toggle"
+              data-action="toggle-password"
+              aria-label="Afficher le mot de passe"
+              tabindex="-1"
+            >👁</button>
+          </div>
+        </div>
+        <p id="password-form-error" class="modal-password__error" hidden></p>
+        <p id="password-form-success" class="modal-password__success" hidden></p>
+        <button type="submit" class="btn-password-save" id="btn-password-save">Enregistrer</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modale de sélection du tueur présumé (signalement de mort) -->
+  <div id="modal-signalement-mort" class="modal-overlay" hidden>
+    <div class="modal-box">
+      <button class="modal-close" data-action="close-signalement" type="button">✕</button>
+      <h2 class="modal-box__title">💀 Signalement de mort</h2>
+      <p class="modal-signalement__hint">Qui t'a tué ?</p>
+      <ul id="signalement-target-list" class="kill-target-list"></ul>
+      <button id="btn-signalement-cancel" class="btn-kill-cancel" type="button">Annuler</button>
+    </div>
+  </div>
+
+  <!-- Toast alerte Médecin -->
+  <div id="medecin-toast" class="medecin-toast" hidden role="status">
+    <span id="medecin-toast-text">Un joueur vient d'être éliminé.</span>
+  </div>
+
+  <div id="alertes-bandeau" class="alertes-bandeau" hidden>
+    <p class="alertes-bandeau__text">🔔 Active le son et les vibrations pour ne rien rater</p>
+    <button type="button" id="btn-activer-alertes" class="btn-activer-alertes">Activer les alertes</button>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common/back-button-prevention.js"></script>
+  <script src="/js/common/decompte.js"></script>
+  <script src="/js/common/password-toggle.js"></script>
+  <script src="/js/common/alerts.js"></script>
+  <script src="/js/player.js"></script>
+</body>
+</html>

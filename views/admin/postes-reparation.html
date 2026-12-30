@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Réparation Caméras — Admin — Among Us IRL</title>
+  <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/postes-reparation.css">
+</head>
+<body class="postes-page postes-page--admin">
+  <header class="postes-page__header">
+    <h1>📡 Terminaux de réparation caméras</h1>
+    <p class="postes-page__hint">
+      Imprime ces 5 QR codes et place-les à des endroits différents dans le bâtiment.
+      Ils restent <strong>identiques d'une partie à l'autre</strong> — à chaque brouillage,
+      le serveur choisit aléatoirement le bon terminal.
+    </p>
+    <p class="postes-page__url-base">URL de base : <strong>{{BASE_URL}}</strong></p>
+    <button type="button" class="postes-page__print" onclick="window.print()">🖨️ Imprimer cette page</button>
+  </header>
+
+  <div class="postes-grid">
+    {{POSTES_GRID}}
+  </div>
+</body>
+</html>

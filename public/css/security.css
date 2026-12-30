@@ -1,0 +1,283 @@
+/* ============================================
+   Salle de Sécurité — Caméras WebRTC (poste fixe dédié, rôle passif comme le
+   Projecteur). Les écrans "Conseil"/"Victoire" réutilisent les styles partagés de
+   main.css (`.security-council-screen`/`.security-victory-screen`) ; ce fichier ne
+   couvre que la grille de caméras et l'effet de brouillage qui lui sont propres.
+   ============================================ */
+.security-page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: #0d1117;
+  overflow: hidden;
+}
+
+.security-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  margin: 0;
+  max-width: none;
+  border-bottom: 1px solid #30363d;
+  background: #0d1117;
+}
+
+.security-header__title {
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+  color: #e6edf3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.security-header__status {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.35rem 0.75rem;
+  border-radius: 50px;
+  background: #21262d;
+  border: 1px solid #30363d;
+  color: #3fb950;
+}
+
+.security-header__status.is-offline {
+  color: #8b949e;
+}
+
+.security-page--admin .security-admin-hint {
+  flex-shrink: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0.35rem 1rem;
+  font-size: 0.8rem;
+  color: #8b949e;
+  border-bottom: 1px solid #21262d;
+  background: #0d1117;
+}
+
+/* --- Grille 2×2 plein écran — les 4 caméras découpent l'espace disponible --- */
+.security-camera-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  max-width: none;
+  margin: 0;
+  background: #30363d;
+}
+
+.security-cam {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  background: #000;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.security-cam__label {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 3;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #e6edf3;
+  margin: 0;
+  padding: 0.3rem 0.65rem;
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.security-cam__video-wrapper {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.security-cam__offline {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: repeating-linear-gradient(45deg, #14181f 0 12px, #10131a 12px 24px);
+  color: #6e7681;
+}
+
+.security-cam__offline-icon {
+  font-size: 2.2rem;
+  opacity: 0.6;
+}
+
+.security-cam__offline-text {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.security-cam__iframe {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: none;
+  background: #000;
+}
+
+.security-cam__controls {
+  position: absolute;
+  bottom: 0.35rem;
+  left: 0.35rem;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  pointer-events: auto;
+}
+
+.security-cam__controls button {
+  flex: 0 0 auto;
+  font-size: 0.62rem;
+  padding: 0.2rem 0.4rem;
+  line-height: 1.2;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.btn-cam-power {
+  background: #30363d;
+  color: #e6edf3;
+}
+
+.btn-cam-power:hover {
+  background: #3d444d;
+}
+
+.btn-cam-power.is-active {
+  background: #238636;
+}
+
+.btn-cam-power.is-active:hover {
+  background: #2ea043;
+}
+
+.btn-cam-fullscreen {
+  background: #21262d;
+  color: #e6edf3;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.75rem;
+}
+
+.btn-cam-fullscreen:hover {
+  background: #30363d;
+}
+
+/* ============================================
+   Brouillage des caméras (`camera:jammed`) — plein écran par-dessus TOUTE la grille.
+   Effet "neige TV" en pur CSS : bruit SVG (feTurbulence) animé par déplacement du
+   background-position, superposé à des scanlines et un flicker rouge clignotant.
+   z-index (65) volontairement inférieur au Conseil (70) et à la Victoire (80) : les
+   deux restent prioritaires si un brouillage était en cours au moment où ils arrivent.
+   ============================================ */
+.security-jam-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  background-color: #000;
+  overflow: hidden;
+}
+
+.security-jam-overlay__noise {
+  position: absolute;
+  inset: -10%;
+  width: 120%;
+  height: 120%;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 180px 180px;
+  opacity: 0.85;
+  mix-blend-mode: screen;
+  animation: security-static-shift 0.12s steps(8) infinite;
+}
+
+@keyframes security-static-shift {
+  0% { background-position: 0 0; }
+  100% { background-position: -540px -360px; }
+}
+
+.security-jam-overlay__scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.05) 0px,
+    transparent 1px,
+    transparent 3px
+  );
+  animation: security-scanlines-drift 6s linear infinite;
+}
+
+@keyframes security-scanlines-drift {
+  from { background-position: 0 0; }
+  to { background-position: 0 240px; }
+}
+
+.security-jam-overlay__icon {
+  position: relative;
+  z-index: 2;
+  font-size: 3.5rem;
+  animation: security-jam-icon-blink 0.6s ease-in-out infinite;
+}
+
+@keyframes security-jam-icon-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.security-jam-overlay__title {
+  position: relative;
+  z-index: 2;
+  font-size: 2.1rem;
+  font-weight: 900;
+  color: #ff2e2e;
+  letter-spacing: 2px;
+  text-shadow: 0 0 18px rgba(255, 46, 46, 0.9);
+  margin: 0;
+  animation: security-jam-text-blink 0.8s step-start infinite;
+}
+
+@keyframes security-jam-text-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.25; }
+}
+
+.security-jam-overlay__hint {
+  position: relative;
+  z-index: 2;
+  font-size: 0.95rem;
+  color: #ffb3b3;
+  margin: 0;
+}

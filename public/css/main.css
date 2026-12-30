@@ -1,0 +1,2265 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Garantit que l'attribut natif `hidden` masque toujours l'élément, même si une
+   règle plus spécifique (ex. `.modal-overlay { display: flex }`) le cible aussi.
+   Sans cela, la feuille de style « auteur » gagne sur la feuille « user-agent »
+   qui gère `[hidden]` par défaut, et les modales/écrans restent visibles. */
+[hidden] {
+  display: none !important;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0d1117;
+  color: #e6edf3;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.container--projector {
+  max-width: 100%;
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+  margin-bottom: 0;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.btn-logout {
+  padding: 0.5rem 0.875rem;
+  background: #c51111;
+  color: #fff;
+  border: 2px solid #000;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-logout:hover {
+  background: #ff3e3e;
+}
+
+.hint {
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+p {
+  color: #8b949e;
+  margin-bottom: 1.5rem;
+}
+
+.nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.nav-links a {
+  display: block;
+  padding: 0.875rem 1rem;
+  background: #21262d;
+  color: #58a6ff;
+  text-decoration: none;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.nav-links a:hover {
+  background: #30363d;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+label {
+  font-size: 0.875rem;
+  color: #8b949e;
+}
+
+input[type="password"] {
+  padding: 0.75rem 1rem;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  color: #e6edf3;
+  font-size: 1rem;
+}
+
+button {
+  padding: 0.875rem 1rem;
+  background: #238636;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2ea043;
+}
+
+/* ============================================
+   Interface Joueur (téléphone) — Le Caméléon
+   L'écran principal doit rester STRICTEMENT identique pour Crewmate et Imposteur
+   (Screen-Peeking) : seul le contenu de la modale "Outils" diffère selon le rôle.
+   ============================================ */
+.player-error-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  background: #0d1117;
+  text-align: center;
+  z-index: 50;
+}
+
+.player-error-screen__message {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #ff6a6a;
+  margin: 0;
+}
+
+.player-screen {
+  padding-bottom: 3rem;
+}
+
+.player-screen__identity {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.player-screen__avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #30363d;
+  background: #21262d;
+  flex: 0 0 auto;
+}
+
+.player-screen__identity-text {
+  min-width: 0;
+}
+
+.player-screen #player-name {
+  font-size: 1.1rem;
+  word-break: break-word;
+  margin: 0;
+}
+
+.player-role-badge {
+  margin: 0.2rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #8b949e;
+}
+
+.player-role-badge__label {
+  display: inline-block;
+  font-weight: 700;
+  color: #58a6ff;
+  margin-right: 0.35rem;
+}
+
+.player-role-badge__desc {
+  display: block;
+  margin-top: 0.15rem;
+}
+
+.player-dead-banner {
+  background: #3d1a1a;
+  border: 1px solid #6e1f1f;
+  color: #ff9b9b;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1.25rem;
+}
+
+.password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field input {
+  width: 100%;
+  padding-right: 3rem;
+}
+
+.password-field--dark input {
+  width: 100%;
+  padding: 0.75rem 2.75rem 0.75rem 0.85rem;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  color: #e6edf3;
+  font-size: 0.95rem;
+}
+
+.password-field--dark input:focus {
+  outline: none;
+  border-color: #1177bb;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 0.55rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.05rem;
+  line-height: 1;
+  padding: 0.25rem;
+  opacity: 0.7;
+}
+
+.password-toggle:hover {
+  opacity: 1;
+}
+
+.player-header-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.player-account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.btn-change-password {
+  padding: 0.5rem 0.875rem;
+  background: #21262d;
+  color: #e6edf3;
+  border: 2px solid #30363d;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-change-password:hover {
+  background: #30363d;
+}
+
+.modal-box--password {
+  max-width: 400px;
+}
+
+.modal-password__hint {
+  font-size: 0.85rem;
+  color: #8b949e;
+  margin-bottom: 1.25rem;
+  line-height: 1.45;
+}
+
+.modal-password__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.modal-password__field label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #8b949e;
+  margin-bottom: 0.4rem;
+}
+
+.modal-password__error {
+  font-size: 0.85rem;
+  color: #ff7b72;
+  font-weight: 700;
+}
+
+.modal-password__success {
+  font-size: 0.85rem;
+  color: #3fb950;
+  font-weight: 700;
+}
+
+.btn-password-save {
+  margin-top: 0.25rem;
+  padding: 0.85rem 1rem;
+  background: #1177bb;
+  color: #fff;
+  border: 2px solid #000;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-password-save:hover:not(:disabled) {
+  background: #008dfc;
+}
+
+.btn-password-save:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.player-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+/* --- Indicateur état des caméras — dans la modale Outils (Imposteur / Ingénieur) --- */
+.player-cameras-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  margin: 0;
+}
+
+.modal-cameras-badge {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+.player-cameras-badge--ok {
+  background: #1a3d2a;
+  border: 1px solid #238636;
+  color: #7ee787;
+}
+
+.player-cameras-badge--jammed {
+  background: #3d1a1a;
+  border: 1px solid #6e1f1f;
+  color: #ff9b9b;
+}
+
+/* --- Bouton flottant Notes --- */
+.btn-notes-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: 1.25rem;
+  z-index: 55;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+  border: 2px solid #000;
+  background: #21262d;
+  color: #e6edf3;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  padding: 0;
+}
+
+.btn-notes-fab:hover {
+  background: #30363d;
+}
+
+.btn-notes-fab__dot {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #58a6ff;
+  border: 1px solid #000;
+}
+
+.modal-overlay--notes {
+  z-index: 65;
+}
+
+.modal-box--notes {
+  max-width: 420px;
+}
+
+.modal-notes__hint {
+  font-size: 0.8rem;
+  color: #8b949e;
+  margin: -0.5rem 0 0.75rem;
+}
+
+.modal-notes__textarea {
+  width: 100%;
+  min-height: 10rem;
+  padding: 0.75rem;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  color: #e6edf3;
+  font-size: 0.95rem;
+  font-family: inherit;
+  line-height: 1.45;
+  resize: vertical;
+  margin-bottom: 0.75rem;
+}
+
+.modal-notes__textarea:focus {
+  outline: none;
+  border-color: #58a6ff;
+}
+
+.modal-notes__textarea[readonly] {
+  opacity: 0.85;
+  cursor: default;
+}
+
+.modal-notes__status {
+  font-size: 0.8rem;
+  margin: -0.25rem 0 0.75rem;
+}
+
+.modal-notes__status.is-success {
+  color: #7ee787;
+}
+
+.modal-notes__status.is-error {
+  color: #ff9b9b;
+}
+
+.modal-notes__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.btn-notes-action {
+  flex: 1 1 auto;
+  min-width: 7rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 2px solid #000;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-notes-action--edit {
+  background: #21262d;
+  color: #e6edf3;
+}
+
+.btn-notes-action--edit:hover {
+  background: #30363d;
+}
+
+.btn-notes-action--save {
+  background: #238636;
+  color: #fff;
+}
+
+.btn-notes-action--save:hover {
+  background: #2ea043;
+}
+
+.btn-notes-action--delete {
+  background: #3d1a1a;
+  color: #ff9b9b;
+}
+
+.btn-notes-action--delete:hover {
+  background: #6e1f1f;
+}
+
+.btn-notes-action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Filtre visuel discret quand le joueur est mort (les missions restent accessibles). */
+.player-screen.is-dead .player-missions-list,
+.player-screen.is-dead .player-progress {
+  filter: grayscale(0.6);
+  opacity: 0.75;
+}
+
+/* --- Barre de progression personnelle --- */
+.player-progress {
+  margin-bottom: 1.5rem;
+}
+
+.player-progress__label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #8b949e;
+  margin-bottom: 0.4rem;
+}
+
+.player-progress__bar {
+  width: 100%;
+  height: 14px;
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 50px;
+  overflow: hidden;
+}
+
+.player-progress__fill {
+  height: 100%;
+  background: #238636;
+  transition: width 0.3s ease;
+}
+
+.player-progress__text {
+  font-size: 0.78rem;
+  color: #8b949e;
+  margin: 0.4rem 0 0;
+}
+
+/* --- Liste des missions --- */
+.player-missions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.player-missions-list__empty {
+  text-align: center;
+  color: #8b949e;
+  font-style: italic;
+}
+
+.mission-card {
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.mission-card--done {
+  border-color: #238636;
+}
+
+.mission-card__titre {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #e6edf3;
+  margin: 0;
+}
+
+.mission-card__consigne {
+  font-size: 0.88rem;
+  color: #adbac7;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.mission-card__image {
+  width: 100%;
+  max-height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #30363d;
+}
+
+.mission-card__hint,
+.mission-card__done-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.mission-card__done-label {
+  color: #3fb950;
+}
+
+.mission-card__hint {
+  color: #d29922;
+}
+
+.mission-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.mission-form__input {
+  padding: 0.65rem 0.85rem;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  color: #e6edf3;
+  font-size: 0.95rem;
+}
+
+.mission-form__options,
+.mission-form__elements {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.mission-form__option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.mission-form__option input {
+  accent-color: #238636;
+  flex: 0 0 auto;
+}
+
+.mission-form__element {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: #adbac7;
+}
+
+.mission-form__element input {
+  padding: 0.6rem 0.75rem;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  color: #e6edf3;
+  font-size: 0.9rem;
+}
+
+.btn-mission-submit {
+  align-self: flex-start;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.85rem;
+  background: #238636;
+}
+
+/* --- Actions bas d'écran (identiques pour tout le monde) --- */
+.player-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.player-actions button {
+  flex: 1 1 auto;
+  font-size: 0.9rem;
+  padding: 0.9rem 0.75rem;
+}
+
+.btn-conseil {
+  background: #d29922;
+}
+
+.btn-conseil:hover:not(:disabled) {
+  background: #e3a828;
+}
+
+.btn-conseil:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-outils {
+  background: #30363d;
+  color: #e6edf3;
+}
+
+.btn-outils:hover {
+  background: #3d444d;
+}
+
+/* ============================================
+   Modales "Outils" — le contenu (jamais le déclenchement) diffère selon le rôle
+   ============================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 60;
+}
+
+.modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 16px;
+  padding: 1.75rem 1.5rem;
+}
+
+.modal-box__title {
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+}
+
+.modal-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 32px;
+  height: 32px;
+  background: #21262d;
+  border: 1px solid #30363d;
+  color: #e6edf3;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0;
+}
+
+.modal-close:hover {
+  background: #30363d;
+}
+
+.modal-generic__message {
+  font-size: 1.05rem;
+  color: #8b949e;
+}
+
+.modal-generic__hint {
+  font-size: 0.85rem;
+  color: #6e7681;
+  margin-bottom: 0;
+}
+
+.modal-signalement-section {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #30363d;
+}
+
+.modal-signalement__hint {
+  font-size: 0.82rem;
+  color: #8b949e;
+  margin-bottom: 0.75rem;
+}
+
+.btn-signalement-mort {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffb4b4;
+  background: rgba(197, 17, 17, 0.15);
+  border: 1px solid #6e1f1f;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-signalement-mort:hover {
+  background: rgba(197, 17, 17, 0.28);
+}
+
+/* --- Modale rouge sombre, réservée à l'Imposteur en vie --- */
+.modal-overlay--imposteur {
+  background: rgba(40, 0, 0, 0.75);
+}
+
+.modal-box--imposteur {
+  background: #2b0d0d;
+  border: 1px solid #6e1f1f;
+  box-shadow: 0 0 32px rgba(197, 17, 17, 0.35);
+}
+
+.modal-box__title--imposteur {
+  color: #ff6a6a;
+}
+
+.modal-imposteur__section {
+  margin-bottom: 1.25rem;
+}
+
+.modal-imposteur__section-title {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #ff9b9b;
+  margin-bottom: 0.5rem;
+}
+
+.allies-list,
+.kill-target-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+}
+
+.allies-list__item,
+.kill-target-list__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid #4a1414;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #f0d9d9;
+}
+
+.allies-list__item img,
+.kill-target-list__item img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #4a1414;
+  flex: 0 0 auto;
+}
+
+.allies-list__item.is-dead {
+  opacity: 0.5;
+}
+
+.allies-list__etat {
+  margin-left: auto;
+}
+
+.allies-list__empty,
+.kill-target-list__empty {
+  color: #a97e7e;
+  font-style: italic;
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+.kill-target-list__item {
+  cursor: pointer;
+}
+
+.kill-target-list__item:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.modal-imposteur__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.btn-kill,
+.btn-sabotage,
+.btn-cameras {
+  flex: 1 1 auto;
+  min-width: 130px;
+  font-size: 0.88rem;
+  padding: 0.75rem 0.75rem;
+}
+
+.btn-kill {
+  background: #c51111;
+}
+
+.btn-kill:hover:not(:disabled) {
+  background: #ff3e3e;
+}
+
+.btn-kill:disabled,
+.btn-kill.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+}
+
+.btn-sabotage {
+  background: #7a3b00;
+}
+
+.btn-sabotage:hover:not(:disabled) {
+  background: #a35000;
+}
+
+.btn-sabotage:disabled,
+.btn-cameras:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-sabotage:disabled,
+.btn-sabotage.is-disabled,
+.btn-cameras:disabled,
+.btn-cameras.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.6);
+}
+
+.imposteur-action {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1 1 130px;
+  min-width: 130px;
+}
+
+.imposteur-action__countdown {
+  margin: 0.35rem 0 0;
+  font-size: 0.72rem;
+  color: #9aa4b2;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.screen-countdown {
+  margin: 0.75rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #ffd166;
+  text-align: center;
+}
+
+.screen-countdown--projector {
+  font-size: 1.6rem;
+}
+
+.screen-countdown--meeting {
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.screen-countdown--login {
+  color: #ff6b6b;
+}
+
+/* --- Brouillage des caméras (Salle de Sécurité) — indépendant du Sabotage classique --- */
+.btn-cameras {
+  background: #1f6e7a;
+}
+
+.btn-cameras:hover:not(:disabled) {
+  background: #2a99a8;
+}
+
+.kill-target-view {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #4a1414;
+}
+
+.btn-kill-cancel {
+  margin-top: 0.75rem;
+  width: 100%;
+  background: #30363d;
+  color: #e6edf3;
+  font-size: 0.85rem;
+  padding: 0.65rem;
+}
+
+.btn-kill-cancel:hover {
+  background: #3d444d;
+}
+
+/* ============================================
+   Page Projecteur (grand écran, sans révéler aucun rôle)
+   ============================================ */
+.projector-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+.projector-title {
+  font-size: 2.25rem;
+  letter-spacing: 2px;
+}
+
+.projector-waiting {
+  font-size: 1.1rem;
+  color: #8b949e;
+}
+
+.projector-banner {
+  width: min(90%, 720px);
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.5px;
+  animation: projector-banner-pulse 1s ease-in-out infinite;
+}
+
+.projector-banner--sabotage {
+  background: #c51111;
+  color: #fff;
+  border: 2px solid #ff6a6a;
+}
+
+.projector-banner--meeting {
+  background: #d29922;
+  color: #1a1a2e;
+  border: 2px solid #f5c453;
+}
+
+@keyframes projector-banner-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.75; }
+}
+
+.projector-content {
+  width: 100%;
+  max-width: 1100px;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+/* --- Barre globale : visuelle, SANS chiffres --- */
+.projector-global {
+  width: 100%;
+}
+
+.projector-global__label {
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #8b949e;
+  margin-bottom: 0.75rem;
+}
+
+.projector-global__bar {
+  width: 100%;
+  height: 32px;
+  background: #21262d;
+  border: 2px solid #30363d;
+  border-radius: 50px;
+  overflow: hidden;
+}
+
+.projector-global__fill {
+  height: 100%;
+  background: linear-gradient(90deg, #238636, #3fb950);
+  transition: width 0.4s ease;
+}
+
+/* --- Grille des joueurs --- */
+.projector-players-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.5rem;
+}
+
+.projector-players-grid__empty {
+  grid-column: 1 / -1;
+  color: #8b949e;
+  font-style: italic;
+}
+
+.projector-player-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1.1rem 0.75rem;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 14px;
+  transition: opacity 0.3s ease, filter 0.3s ease;
+}
+
+.projector-player-card.is-dead {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.projector-player-card__avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #30363d;
+  background: #21262d;
+}
+
+.projector-player-card__nom {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #e6edf3;
+  text-align: center;
+  word-break: break-word;
+}
+
+.projector-player-card__bar {
+  width: 100%;
+  height: 8px;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 50px;
+  overflow: hidden;
+}
+
+.projector-player-card__fill {
+  height: 100%;
+  background: #238636;
+  transition: width 0.3s ease;
+}
+
+.projector-player-card__dead-badge {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.6rem;
+  font-size: 1.1rem;
+}
+
+/* ============================================
+   Conseil — Phase 1 (appel) : plein écran, identique Téléphone / Projecteur / Sécurité
+   ============================================ */
+.player-council-screen,
+.projector-council-screen,
+.security-council-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: radial-gradient(circle at 50% 40%, #1a2233, #05070c 80%);
+  text-align: center;
+  z-index: 70;
+  animation: council-pulse-bg 2.4s ease-in-out infinite;
+}
+
+@keyframes council-pulse-bg {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.15); }
+}
+
+.player-council-screen__icon,
+.projector-council-screen__icon,
+.security-council-screen__icon {
+  font-size: 3.5rem;
+  animation: council-icon-bounce 1.2s ease-in-out infinite;
+}
+
+@keyframes council-icon-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.player-council-screen__title,
+.projector-council-screen__title,
+.security-council-screen__title {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #f5c453;
+  letter-spacing: 1px;
+  margin: 0;
+}
+
+.projector-council-screen__title,
+.security-council-screen__title {
+  font-size: 3rem;
+}
+
+.player-council-screen__hint,
+.security-council-screen__hint {
+  font-size: 0.9rem;
+  color: #8b949e;
+  margin: 0;
+}
+
+/* ============================================
+   Sabotage — Le Caméléon : écran rouge clignotant plein écran, IDENTIQUE pour tout le
+   monde (Crewmate, Imposteur, Médecin...) — seul le comportement du bouton "Diagnostic
+   / Outils" diffère selon le rôle (jamais visible depuis l'extérieur). z-index
+   volontairement INFÉRIEUR à `.modal-overlay` (60) : la modale de Kill de l'Imposteur
+   doit pouvoir s'ouvrir PAR-DESSUS cette alerte rouge. Aussi INFÉRIEUR au Conseil (70),
+   qui reste prioritaire si les deux surviennent en même temps.
+   ============================================ */
+.player-sabotage-screen,
+.projector-sabotage-screen,
+.security-sabotage-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: #c51111;
+  text-align: center;
+  z-index: 55;
+  animation: sabotage-pulse-bg 1s ease-in-out infinite;
+}
+
+@keyframes sabotage-pulse-bg {
+  0%, 100% { background: #c51111; }
+  50% { background: #7a0a0a; }
+}
+
+.player-sabotage-screen__icon,
+.projector-sabotage-screen__icon,
+.security-sabotage-screen__icon {
+  font-size: 4rem;
+  animation: sabotage-icon-blink 0.6s ease-in-out infinite;
+}
+
+@keyframes sabotage-icon-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.player-sabotage-screen__title,
+.projector-sabotage-screen__title,
+.security-sabotage-screen__title {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.projector-sabotage-screen__title,
+.security-sabotage-screen__title {
+  font-size: 3.5rem;
+}
+
+.player-sabotage-screen__hint {
+  font-size: 0.95rem;
+  color: #ffd7d7;
+  margin: 0;
+}
+
+.btn-diagnostic {
+  margin-top: 1rem;
+  padding: 0.9rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #c51111;
+  background: #fff;
+  border: none;
+  border-radius: 10px;
+}
+
+.btn-diagnostic:hover {
+  background: #ffe3e3;
+}
+
+/* ============================================
+   Flash plein écran rouge — Kill Imposteur (téléphone de la victime uniquement)
+   ============================================ */
+.player-killed-flash {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: #c51111;
+  z-index: 90;
+  animation: killed-flash-blink 0.4s ease-in-out 3;
+}
+
+@keyframes killed-flash-blink {
+  0%, 100% { background: #c51111; }
+  50% { background: #7a0a0a; }
+}
+
+.player-killed-flash__icon {
+  font-size: 4.5rem;
+  margin: 0;
+}
+
+.player-killed-flash__text {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+/* ============================================
+   Modale "Outils" secrète — réservée au Médecin (Monitoring : voit les morts en direct)
+   ============================================ */
+.modal-overlay--medecin {
+  background: rgba(0, 30, 40, 0.75);
+}
+
+.modal-box--medecin {
+  background: #0d2b33;
+  border: 1px solid #1f6e7a;
+  box-shadow: 0 0 32px rgba(17, 197, 172, 0.25);
+}
+
+.modal-box__title--medecin {
+  color: #5fe3d1;
+}
+
+.modal-medecin__hint {
+  font-size: 0.85rem;
+  color: #9fd8d1;
+  margin-bottom: 1rem;
+}
+
+.medecin-joueurs-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+}
+
+.medecin-joueurs-list__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid #1f6e7a;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #dff5f2;
+}
+
+.medecin-joueurs-list__item img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #1f6e7a;
+  flex: 0 0 auto;
+}
+
+.medecin-joueurs-list__item.is-dead {
+  opacity: 0.55;
+}
+
+.medecin-joueurs-list__etat {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.medecin-joueurs-list__empty {
+  color: #9fd8d1;
+  font-style: italic;
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+/* --- Détective : dossier d'enquête --- */
+.detective-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-height: 45vh;
+  overflow-y: auto;
+  margin-bottom: 1rem;
+}
+
+.detective-dossier__empty {
+  font-size: 0.85rem;
+  color: #8b949e;
+  line-height: 1.5;
+}
+
+.detective-round {
+  padding: 0.85rem;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  background: #0d1117;
+}
+
+.detective-round__title {
+  font-size: 0.95rem;
+  margin-bottom: 0.5rem;
+  color: #f5c453;
+}
+
+.detective-round__conseil {
+  font-size: 0.82rem;
+  color: #8b949e;
+  margin-bottom: 0.65rem;
+}
+
+.detective-round__section-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #8b949e;
+  margin: 0.5rem 0 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detective-morts-list,
+.detective-events-list,
+.detective-votes-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+}
+
+.detective-morts-list__item,
+.detective-events-list__item,
+.detective-votes-list__item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.82rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  background: #161b22;
+}
+
+.detective-votes-list__item {
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.detective-morts-list__heure,
+.detective-events-list__heure {
+  font-size: 0.75rem;
+  color: #8b949e;
+  font-variant-numeric: tabular-nums;
+}
+
+.detective-morts-list__nom {
+  font-weight: 700;
+}
+
+.detective-morts-list__cause {
+  font-size: 0.75rem;
+  color: #ff9b9b;
+  text-align: right;
+}
+
+.detective-morts-list__empty,
+.detective-events-list__empty,
+.detective-votes-list__empty {
+  font-size: 0.8rem;
+  color: #8b949e;
+  font-style: italic;
+}
+
+.detective-round__votes-btn {
+  margin-top: 0.65rem;
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  background: #21262d;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  color: #e6edf3;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.detective-round__votes-btn:hover {
+  background: #30363d;
+}
+
+.detective-historique {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: #8b949e;
+}
+
+.detective-historique summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #e6edf3;
+  margin-bottom: 0.5rem;
+}
+
+.detective-votes-detail {
+  margin-top: 0.5rem;
+}
+
+.detective-votes-detail__back {
+  background: none;
+  border: none;
+  color: #8b949e;
+  cursor: pointer;
+  font-size: 0.82rem;
+  margin-bottom: 0.75rem;
+  padding: 0;
+}
+
+.detective-votes-detail__title {
+  font-size: 0.95rem;
+  margin-bottom: 0.75rem;
+  color: #f5c453;
+}
+
+.detective-votes-list__votant,
+.detective-votes-list__cible {
+  font-weight: 700;
+}
+
+.detective-votes-list__arrow {
+  color: #8b949e;
+  text-align: center;
+}
+
+.medecin-toast {
+  position: fixed;
+  bottom: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  max-width: min(92vw, 360px);
+  padding: 0.85rem 1.1rem;
+  background: #3d1a1a;
+  border: 2px solid #ff6a6a;
+  border-radius: 12px;
+  color: #ffd4d4;
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  animation: medecin-toast-in 0.25s ease;
+}
+
+@keyframes medecin-toast-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* --- Docteur (legacy CSS — conservé pour compatibilité) --- */
+.docteur-morts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.docteur-morts-list__item {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  grid-template-rows: auto auto;
+  gap: 0.15rem 0.6rem;
+  padding: 0.55rem 0.65rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+}
+
+.docteur-morts-list__heure {
+  grid-row: 1 / span 2;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #58a6ff;
+  align-self: center;
+}
+
+.docteur-morts-list__nom {
+  font-weight: 800;
+  color: #f0f6fc;
+}
+
+.docteur-morts-list__cause {
+  font-size: 0.78rem;
+  color: #8b949e;
+}
+
+.docteur-morts-list__empty {
+  color: #8b949e;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  list-style: none;
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.modal-role__hint {
+  font-size: 0.78rem;
+  color: #8b949e;
+  margin: 0 0 0.75rem;
+  line-height: 1.4;
+}
+
+/* ============================================
+   Modale "Outils" — rôles spéciaux Crewmate
+   ============================================ */
+.modal-overlay--role {
+  background: rgba(10, 20, 40, 0.78);
+}
+
+.modal-box--role {
+  background: #161b22;
+  border: 1px solid #30363d;
+}
+
+.modal-role__description {
+  font-size: 0.9rem;
+  color: #c9d1d9;
+  line-height: 1.45;
+  margin-bottom: 1rem;
+}
+
+.modal-role__partenaire {
+  font-size: 0.85rem;
+  color: #f778ba;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.modal-role__indispo {
+  font-size: 0.82rem;
+  color: #ffa657;
+  background: rgba(255, 166, 87, 0.1);
+  border: 1px solid rgba(255, 166, 87, 0.35);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.modal-role__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.modal-role__placeholder {
+  font-size: 0.88rem;
+  color: #8b949e;
+  font-style: italic;
+  margin: 0;
+}
+
+.btn-sherif-kill,
+.btn-ingenieur-sabotage,
+.btn-ingenieur-cameras {
+  width: auto;
+  align-self: center;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-sherif-kill {
+  background: #1f4e78;
+  color: #fff;
+}
+
+.btn-sherif-kill:hover:not(:disabled) {
+  background: #2563a8;
+}
+
+.btn-sherif-kill:disabled,
+.btn-sherif-kill.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-ingenieur-sabotage {
+  background: #2d6a2d;
+  color: #fff;
+}
+
+.btn-ingenieur-cameras {
+  background: #3d4f7a;
+  color: #fff;
+}
+
+.ingenieur-cameras-scan-hint {
+  margin: 0 0 0.65rem;
+  text-align: center;
+  line-height: 1.45;
+  padding: 0.35rem 0.25rem;
+  color: #7ee787;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.btn-ingenieur-sabotage:disabled,
+.btn-ingenieur-cameras:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ============================================
+   Écran de victoire — plein écran, identique Téléphone / Projecteur.
+   L'image de victoire couvre TOUT l'écran (`object-fit: cover`, position absolue,
+   retirée du flux) ; un dégradé sombre en bas (`::after`) garde le titre et les
+   avatars des gagnants lisibles par-dessus, sans encart ni image "en petit".
+   ============================================ */
+.player-victory-screen,
+.projector-victory-screen,
+.security-victory-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.25rem;
+  padding: 3rem 2rem;
+  background: #05070c;
+  text-align: center;
+  z-index: 80;
+  overflow: hidden;
+}
+
+.player-victory-screen__image,
+.projector-victory-screen__image,
+.security-victory-screen__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+
+.player-victory-screen::after,
+.projector-victory-screen::after,
+.security-victory-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(5, 7, 12, 0) 35%, rgba(5, 7, 12, 0.95) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.player-victory-screen__title,
+.projector-victory-screen__title,
+.security-victory-screen__title {
+  position: relative;
+  z-index: 2;
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: #f5c453;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  margin: 0;
+}
+
+.projector-victory-screen__title,
+.security-victory-screen__title {
+  font-size: 3rem;
+}
+
+.player-victory-screen__avatars,
+.projector-victory-screen__avatars,
+.security-victory-screen__avatars {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  max-width: 900px;
+}
+
+.victory-avatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.victory-avatar img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #f5c453;
+  background: #21262d;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.victory-avatar span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #e6edf3;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+
+/* ============================================
+   Conseil — Phase 3 : animation plein écran d'éjection (Projecteur uniquement)
+   Fond noir étoilé + photo qui traverse l'écran de gauche à droite (~5s)
+   ============================================ */
+.projector-eject-screen {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  overflow: hidden;
+  z-index: 85;
+}
+
+.projector-eject-screen__stars {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 10% 20%, #fff, transparent),
+    radial-gradient(2px 2px at 30% 70%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 50% 15%, #fff, transparent),
+    radial-gradient(2px 2px at 70% 60%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 85% 30%, #fff, transparent),
+    radial-gradient(2px 2px at 15% 85%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 60% 90%, #fff, transparent),
+    radial-gradient(2px 2px at 90% 75%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 40% 40%, #fff, transparent),
+    radial-gradient(2px 2px at 95% 10%, #fff, transparent);
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  animation: eject-stars-drift 8s linear infinite;
+}
+
+@keyframes eject-stars-drift {
+  from { background-position: 0 0; }
+  to { background-position: -220px 0; }
+}
+
+.projector-eject-screen.is-no-player .projector-eject-screen__photo {
+  display: none;
+}
+
+.projector-eject-screen__photo {
+  position: absolute;
+  top: 50%;
+  left: -220px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #ff6a6a;
+  box-shadow: 0 0 40px rgba(255, 106, 106, 0.6);
+  transform: translateY(-50%) rotate(-8deg);
+  animation: eject-photo-fly 5s linear forwards;
+}
+
+@keyframes eject-photo-fly {
+  0% { left: -220px; transform: translateY(-50%) rotate(-8deg); }
+  100% { left: 100%; transform: translateY(-50%) rotate(8deg); }
+}
+
+.projector-eject-screen__text {
+  position: absolute;
+  bottom: 12%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: #ff6a6a;
+  letter-spacing: 2px;
+  text-shadow: 0 0 20px rgba(255, 106, 106, 0.8);
+  animation: eject-text-fade 5s ease-in-out forwards;
+}
+
+@keyframes eject-text-fade {
+  0%, 15% { opacity: 0; }
+  25%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ============================================
+   Conseil — Mode "vote" : écran de vote joueur (téléphone)
+   ============================================ */
+.player-vote-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1rem 2rem;
+  background: radial-gradient(circle at 50% 20%, #1a2a44, #0a0f18 85%);
+  z-index: 72;
+  overflow-y: auto;
+}
+
+.player-vote-screen__title {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #f5c453;
+  letter-spacing: 0.5px;
+  margin: 0.5rem 0 0;
+  text-align: center;
+}
+
+.player-vote-screen__hint {
+  font-size: 0.85rem;
+  color: #8b949e;
+  margin: 0;
+  text-align: center;
+}
+
+.player-vote-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 0.85rem;
+  width: 100%;
+  max-width: 420px;
+}
+
+.player-vote-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  background: transparent;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.player-vote-target:hover:not(:disabled) {
+  transform: scale(1.04);
+}
+
+.player-vote-target.is-selected {
+  border-color: #3fb950;
+  background: rgba(63, 185, 80, 0.12);
+}
+
+.player-vote-target:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.player-vote-target__avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #30363d;
+  background: #21262d;
+}
+
+.player-vote-target.is-selected .player-vote-target__avatar {
+  border-color: #3fb950;
+}
+
+.player-vote-target__nom {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #e6edf3;
+  text-align: center;
+  word-break: break-word;
+}
+
+.btn-vote-skip {
+  margin-top: 0.5rem;
+  padding: 0.75rem 2rem;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #e6edf3;
+  background: #30363d;
+  border: 2px solid #484f58;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-vote-skip:hover:not(:disabled) {
+  background: #484f58;
+}
+
+.btn-vote-skip.is-selected {
+  background: #238636;
+  border-color: #3fb950;
+}
+
+.btn-vote-skip:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.player-vote-status {
+  font-size: 0.8rem;
+  color: #8b949e;
+  margin: 0;
+  min-height: 1.2rem;
+  text-align: center;
+}
+
+/* ============================================
+   Conseil — Mode "vote" : écran projecteur type Among Us (cartes blanches)
+   ============================================ */
+.projector-meeting-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  padding: 1.5rem 2rem 1.25rem;
+  background:
+    repeating-linear-gradient(
+      -48deg,
+      transparent,
+      transparent 36px,
+      rgba(255, 255, 255, 0.12) 36px,
+      rgba(255, 255, 255, 0.12) 72px
+    ),
+    linear-gradient(180deg, #c5d4e3 0%, #a8bdcf 100%);
+  z-index: 65;
+  overflow: hidden;
+}
+
+.projector-meeting-screen__title {
+  font-size: clamp(1.6rem, 3vw, 2.6rem);
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: 2px;
+  margin: 0;
+  text-align: center;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+
+.projector-meeting-grid {
+  display: grid;
+  gap: 0.55rem 0.75rem;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  flex: 1;
+  align-content: start;
+  overflow-y: auto;
+  padding: 0.25rem 0.5rem;
+}
+
+.projector-meeting-grid--cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.projector-meeting-grid--cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.projector-meeting-grid--cols-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+/* Carte joueur — bandeau blanc horizontal (style Among Us) */
+.projector-meeting-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.45rem 0.65rem;
+  background: #fff;
+  border: 2px solid #8fa3b8;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  min-height: 58px;
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.projector-meeting-card.is-voter {
+  background: #dbeafe;
+  box-shadow: 0 0 0 3px #3b82f6;
+  transform: scale(1.02);
+}
+
+.projector-meeting-card.is-target {
+  background: #fee2e2;
+  box-shadow: 0 0 0 3px #ef4444;
+  transform: scale(1.02);
+}
+
+.projector-meeting-card.is-dead {
+  opacity: 0.65;
+}
+
+.projector-meeting-card.is-dead .projector-meeting-card__avatar {
+  filter: grayscale(1);
+}
+
+.projector-meeting-card__avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.projector-meeting-card__avatar {
+  width: clamp(36px, 4vw, 52px);
+  height: clamp(36px, 4vw, 52px);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #1a1a2e;
+  background: #e5e7eb;
+  display: block;
+}
+
+/* Badge « I voted » (style Among Us) — affiché pendant le scrutin uniquement */
+.projector-meeting-card__i-voted {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  width: clamp(30px, 3.4vw, 44px);
+  height: auto;
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+}
+
+.projector-meeting-card__i-voted.is-appearing {
+  animation: voter-icon-pop 0.3s ease-out;
+}
+
+.projector-meeting-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+/* Icône « Report » — joueur ayant appelé le Conseil, alignée à droite sur la carte */
+.projector-meeting-card__report {
+  margin-left: auto;
+  align-self: center;
+  width: clamp(28px, 3.2vw, 42px);
+  height: auto;
+  flex-shrink: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.projector-meeting-card__nom {
+  font-size: clamp(0.75rem, 1.4vw, 1rem);
+  font-weight: 800;
+  color: #1a1a2e;
+  margin: 0;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+/* Petites icônes = qui a voté pour ce joueur */
+.projector-meeting-card__voters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  min-height: clamp(22px, 2.8vw, 30px);
+  align-items: center;
+}
+
+.projector-meeting-voter-icon {
+  width: clamp(22px, 2.6vw, 30px);
+  height: clamp(22px, 2.6vw, 30px);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #1a1a2e;
+  background: #e5e7eb;
+  flex-shrink: 0;
+}
+
+.projector-meeting-voter-icon.is-appearing {
+  animation: voter-icon-pop 0.3s ease-out;
+}
+
+@keyframes voter-icon-pop {
+  0% { opacity: 0; transform: scale(0.3); }
+  70% { transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Section "Passer le vote" (bas de l'écran) */
+.projector-meeting-skip {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.5rem 0.75rem 0;
+  max-width: 1600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.projector-meeting-skip__label {
+  font-size: clamp(0.9rem, 1.8vw, 1.3rem);
+  font-weight: 900;
+  color: #dc2626;
+  margin: 0;
+  letter-spacing: 1px;
+  transform: skewX(-8deg);
+  text-transform: uppercase;
+}
+
+.projector-meeting-skip__voters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  min-height: clamp(22px, 2.8vw, 30px);
+}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Surveillance Caméras — Admin — Among Us IRL</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/security.css">
+</head>
+<body class="security-page security-page--admin">
+  <header class="security-header">
+    <h1 class="security-header__title">📡 Surveillance Admin</h1>
+    <span id="security-status" class="security-header__status">Connexion...</span>
+  </header>
+
+  <p class="security-admin-hint">Accès direct aux caméras — sans masque Conseil, Sabotage ni brouillage.</p>
+
+  <section id="security-camera-grid" class="security-camera-grid">
+    <!-- Cartes caméras injectées dynamiquement par security.js -->
+  </section>
+
+  <script>window.SECURITY_SURVEILLANCE_ADMIN = true;</script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common/back-button-prevention.js"></script>
+  <script src="/js/common/alerts.js"></script>
+  <script src="/js/security.js"></script>
+</body>
+</html>

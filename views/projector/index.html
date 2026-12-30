@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projecteur — Among Us IRL</title>
+  <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+  <main class="container container--projector projector-screen">
+    <h1 class="projector-title"> AMONG US CAJ EDITION</h1>
+
+    <div id="projector-waiting" class="projector-waiting">
+      <p id="projector-status">En attente de la partie...</p>
+    </div>
+
+    <div id="projector-banner" class="projector-banner" hidden></div>
+
+    <div id="projector-content" class="projector-content" hidden>
+      <p id="projector-content-countdown" class="screen-countdown screen-countdown--projector" hidden></p>
+      <section id="projector-players-grid" class="projector-players-grid"></section>
+    </div>
+  </main>
+
+  <!-- Sabotage — grosse alerte rouge clignotante plein écran, masque la barre de
+       progression globale ET la grille de joueurs tant que l'Admin n'a pas résolu le
+       sabotage (bouton "Résoudre le Sabotage" du Tableau de bord Live). -->
+  <div id="projector-sabotage-screen" class="projector-sabotage-screen" hidden>
+    <p class="projector-sabotage-screen__icon">🚨</p>
+    <p class="projector-sabotage-screen__title">SABOTAGE EN COURS</p>
+    <p id="projector-sabotage-countdown" class="screen-countdown screen-countdown--projector" hidden></p>
+    <audio id="projector-sabotage-audio" src="/audio/sabotage.mp3" loop preload="auto"></audio>
+  </div>
+
+  <!-- Conseil — PHASE 1 (appel) : masque TOUT le reste, audio en boucle -->
+  <div id="projector-council-screen" class="projector-council-screen" hidden>
+    <p class="projector-council-screen__icon">📢</p>
+    <p class="projector-council-screen__title">Conseil en cours</p>
+    <p id="projector-council-countdown" class="screen-countdown screen-countdown--projector" hidden></p>
+    <audio id="projector-council-audio" src="/audio/council.mp3" loop preload="auto"></audio>
+  </div>
+
+  <!-- Conseil — Mode "vote" : écran type Among Us (cartes blanches + icônes de vote).
+       Affiché dès la révélation des morts (Phase 2) jusqu'à la fin du Conseil. -->
+  <div id="projector-meeting-screen" class="projector-meeting-screen" hidden>
+    <h2 id="projector-meeting-title" class="projector-meeting-screen__title">Qui est l'Imposteur ?</h2>
+    <p id="projector-meeting-countdown" class="screen-countdown screen-countdown--projector screen-countdown--meeting" hidden></p>
+    <div id="projector-meeting-grid" class="projector-meeting-grid"></div>
+    <div id="projector-meeting-skip" class="projector-meeting-skip" hidden>
+      <p class="projector-meeting-skip__label">PASSER LE VOTE</p>
+      <div id="projector-meeting-skip-voters" class="projector-meeting-skip__voters"></div>
+    </div>
+  </div>
+
+  <!-- Conseil — PHASE 3 : animation plein écran d'éjection (~5s), fond noir + étoiles CSS.
+       Rejoue le même événement `council:ejection` pour chaque joueur éjecté, en file
+       (cf. projector.js : une file d'attente évite que deux éjections rapprochées se
+       chevauchent à l'écran). -->
+  <div id="projector-eject-screen" class="projector-eject-screen" hidden>
+    <div class="projector-eject-screen__stars"></div>
+    <img id="projector-eject-photo" class="projector-eject-screen__photo" src="" alt="">
+    <p id="projector-eject-text" class="projector-eject-screen__text"></p>
+    <audio id="projector-eject-audio" src="/audio/eject.mp3" preload="auto"></audio>
+  </div>
+
+  <!-- Écran de victoire — plein écran, identique en principe à celui des téléphones -->
+  <div id="projector-victory-screen" class="projector-victory-screen" hidden>
+    <img id="projector-victory-image" class="projector-victory-screen__image" src="" alt="Résultat de la partie">
+    <h1 id="projector-victory-title" class="projector-victory-screen__title"></h1>
+    <div id="projector-victory-avatars" class="projector-victory-screen__avatars"></div>
+    <audio id="projector-victory-audio" src="" preload="auto"></audio>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/common/back-button-prevention.js"></script>
+  <script src="/js/common/decompte.js"></script>
+  <script src="/js/projector.js"></script>
+</body>
+</html>
