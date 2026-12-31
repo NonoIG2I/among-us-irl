@@ -51,11 +51,14 @@ Prérequis : [Git](https://git-scm.com/downloads) et [Docker Desktop](https://ww
 
 ```bash
 git clone https://github.com/NonoIG2I/among-us-irl.git && cd among-us-irl
-cp .env.example .env                    # renseigner DB_PASS, DB_ROOT_PASS, SESSION_SECRET, SERVER_IP
-cp mediamtx.example.yml mediamtx.yml    # renseigner les URL RTSP (ou supprimer les caméras)
+cp .env.example .env && cp mediamtx.example.yml mediamtx.yml
+nano .env                               # renseigner SERVER_IP, DB_PASS, DB_ROOT_PASS, SESSION_SECRET
 docker compose up --build
 ```
 
+> Soirée hors-ligne (routeur sans Internet) : précharge les images avant, voir [`docs/GUIDE-IRL.md`](./docs/GUIDE-IRL.md#0-installation-de-zéro-sur-ubuntu) (Phase A / Phase B).
+
+- `mediamtx.yml` n'est à éditer que pour utiliser des caméras (URL RTSP).
 - `DB_PASS`, `DB_ROOT_PASS` et `SESSION_SECRET` sont des mots de passe libres : choisis-les toi-même.
 - Application : `http://<SERVER_IP>:3000` — QR code d'accès : `/acces`
 - MySQL est initialisé automatiquement depuis `amongus.sql` au premier démarrage (`docker compose down -v` pour le réinitialiser).
