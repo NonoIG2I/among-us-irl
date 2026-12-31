@@ -48,6 +48,18 @@ services:
       - "8189:8189/udp"
       - "8554:8554"
 
+  # Optionnel : docker compose --profile tools up -d phpmyadmin  (http://127.0.0.1:8080)
+  phpmyadmin:
+    image: phpmyadmin:5
+    profiles: ["tools"]
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+    ports:
+      - "127.0.0.1:8080:80"
+
 volumes:
   db_data:
   avatars:

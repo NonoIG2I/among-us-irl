@@ -1,3 +1,5 @@
+👉 **[Démo interactive en ligne](https://nonoig2i.github.io/among-us-irl/)**
+
 # 🕵️ Among Us IRL
 
 > Jouez à *Among Us* dans la vraie vie : chaque joueur utilise son smartphone, l'animateur pilote la partie depuis un tableau de bord, et une **Salle de Sécurité** diffuse de vraies caméras en direct. Tout est synchronisé en temps réel.
@@ -47,14 +49,16 @@ Node.js · Express · Socket.io · MySQL (`mysql2`) · express-session · MediaM
 
 ## 🚀 Lancement rapide (Docker)
 
-Prérequis : Docker + Docker Compose.
+Prérequis : [Git](https://git-scm.com/downloads) et [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Ubuntu : voir [`docs/GUIDE-IRL.md`](./docs/GUIDE-IRL.md#0-installation-de-zéro-sur-ubuntu)).
 
 ```bash
+git clone https://github.com/NonoIG2I/among-us-irl.git && cd among-us-irl
 cp .env.example .env                    # renseigner DB_PASS, DB_ROOT_PASS, SESSION_SECRET, SERVER_IP
 cp mediamtx.example.yml mediamtx.yml    # renseigner les URL RTSP (ou supprimer les caméras)
 docker compose up --build
 ```
 
+- `DB_PASS`, `DB_ROOT_PASS` et `SESSION_SECRET` sont des mots de passe libres : choisis-les toi-même.
 - Application : `http://<SERVER_IP>:3000` — QR code d'accès : `/acces`
 - MySQL est initialisé automatiquement depuis `amongus.sql` au premier démarrage (`docker compose down -v` pour le réinitialiser).
 - Comptes de démo : `Admin` / `admin1234` et `Joueur1..4` / `demo1234` — **à changer avant toute utilisation réelle**.
