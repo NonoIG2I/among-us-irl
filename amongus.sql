@@ -76,11 +76,17 @@ CREATE TABLE `jeu` (
   `max_kills_entre_conseils` int NOT NULL DEFAULT '2',
   `cooldown_kill_minutes` int NOT NULL DEFAULT '5',
   `cooldown_cameras_minutes` int NOT NULL DEFAULT '10',
+  `cooldown_sabotage_minutes` int NOT NULL DEFAULT '5',
+  `max_brouillages_cameras_partie` int NOT NULL DEFAULT '2',
+  `max_brouillages_cameras_entre_conseils` int NOT NULL DEFAULT '1',
   `max_reparations_sabotage_ingenieur` int NOT NULL DEFAULT '1',
   `max_recharges_cameras_ingenieur` int NOT NULL DEFAULT '1',
   `conseil_debut_at` datetime DEFAULT NULL,
   `sabotage_debut_at` datetime DEFAULT NULL,
   `dernier_brouillage_cameras_at` datetime DEFAULT NULL,
+  `nb_sabotages_partie` int NOT NULL DEFAULT '0',
+  `nb_sabotages_depuis_conseil` int NOT NULL DEFAULT '0',
+  `dernier_sabotage_at` datetime DEFAULT NULL,
   `nb_saboteurs` int DEFAULT '1',
   `statut` enum('attente','en_cours','termine') NOT NULL DEFAULT 'attente',
   `nb_missions_par_joueur` int NOT NULL DEFAULT '5',
@@ -142,6 +148,9 @@ CREATE TABLE `participation_jeu` (
   `nb_sabotages_depuis_conseil` int NOT NULL DEFAULT '0',
   `nb_kills_depuis_conseil` int NOT NULL DEFAULT '0',
   `dernier_kill_at` datetime DEFAULT NULL,
+  `nb_brouillages_cameras_partie` int NOT NULL DEFAULT '0',
+  `nb_brouillages_cameras_depuis_conseil` int NOT NULL DEFAULT '0',
+  `dernier_brouillage_cameras_at` datetime DEFAULT NULL,
   `id_partenaire_amoureux` int DEFAULT NULL,
   `sherif_tir_utilise` tinyint(1) NOT NULL DEFAULT '0',
   `nb_reparations_sabotage_ingenieur` int NOT NULL DEFAULT '0',
@@ -446,6 +455,34 @@ ALTER TABLE `votes_conseil`
   ADD CONSTRAINT `votes_conseil_ibfk_1` FOREIGN KEY (`id_jeu`) REFERENCES `jeu` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `votes_conseil_ibfk_2` FOREIGN KEY (`id_votant`) REFERENCES `joueurs` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `votes_conseil_ibfk_3` FOREIGN KEY (`id_cible`) REFERENCES `joueurs` (`id`) ON DELETE CASCADE;
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `journal_partie`
+--
+
+CREATE TABLE `journal_partie` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_jeu` int NOT NULL,
+  `categorie` varchar(30) NOT NULL,
+  `action` varchar(80) NOT NULL,
+  `id_joueur` int DEFAULT NULL,
+  `id_acteur` int DEFAULT NULL,
+  `message` varchar(500) NOT NULL,
+  `visible_detective` tinyint(1) NOT NULL DEFAULT '0',
+  `conseil_numero` int DEFAULT NULL,
+  `heure` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_journal_jeu_heure` (`id_jeu`,`heure`),
+  KEY `idx_journal_docteur` (`id_jeu`,`visible_detective`,`categorie`),
+  KEY `idx_journal_detective_conseil` (`id_jeu`,`conseil_numero`,`categorie`),
+  KEY `id_joueur` (`id_joueur`),
+  KEY `id_acteur` (`id_acteur`),
+  CONSTRAINT `journal_partie_ibfk_1` FOREIGN KEY (`id_jeu`) REFERENCES `jeu` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `journal_partie_ibfk_2` FOREIGN KEY (`id_joueur`) REFERENCES `joueurs` (`id`) ON DELETE SET NULL,
+  CONSTRAINT `journal_partie_ibfk_3` FOREIGN KEY (`id_acteur`) REFERENCES `joueurs` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
