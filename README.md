@@ -1,5 +1,3 @@
-👉 **[Démo interactive en ligne](https://nonoig2i.github.io/among-us-irl/)**
-
 # 🕵️ Among Us IRL
 
 > Jouez à *Among Us* dans la vraie vie : chaque joueur utilise son smartphone, l'animateur pilote la partie depuis un tableau de bord, et une **Salle de Sécurité** diffuse de vraies caméras en direct. Tout est synchronisé en temps réel.
